@@ -1,8 +1,8 @@
 ---
 
 copyright:
-  years: 2024
-lastupdated: "2026-03-17"
+  years: 2024, 2026
+lastupdated: "2026-11-04"
 
 keywords: backup recovery, terraform, guide
 
@@ -43,7 +43,7 @@ terraform {
   required_providers {
     ibm = {
       source  = "ibm-cloud/ibm"
-      version="<latest-version>" 
+      version="<latest-version>"
     }
   }
 }
@@ -287,6 +287,7 @@ resource "ibm_backup_recovery" "backup_recovery_instance" {
 		}
 }
 ```
+
 
 ## Using Terraform IBM Modules (TIM)
 {: #terraform-ibm-modules}

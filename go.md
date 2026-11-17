@@ -1,8 +1,8 @@
 ---
 
 copyright:
-  years: 2024
-lastupdated: "2026-08-05"
+  years: 2024, 2026
+lastupdated: "2026-11-04"
 
 keywords: backup recovery, go, sdk
 
@@ -1319,6 +1319,7 @@ func RegisterConnectorAgent() {
 }
 ```
 {: codeblock}
+
 
 ## Next Steps
 {: #go-next-steps}
