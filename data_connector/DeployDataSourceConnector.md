@@ -2,7 +2,7 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-07-31"
+lastupdated: "2026-12-01"
 
 keywords: backup and recovery, data source connectors, kubernetes, openshift, sap hana, db2, connector agent
 
@@ -24,6 +24,9 @@ The deployment method for Data Source Connectors varies based on your source typ
 - **For Kubernetes/OpenShift clusters**: Deploy the Data Source Connector by using Helm charts directly on your cluster. See [Install Data Source Connector for Kubernetes/OpenShift](#install_data_source_connector_iks_roks) for detailed instructions.
 
 Alternatively, you can also refer to the terraform [IBM Backup & Recovery for IKS/ROKS with Data Source Connector](https://registry.terraform.io/modules/terraform-ibm-modules/iks-ocp-backup-recovery/ibm/latest){: external} module that offers ready-to-use code and examples for integrating the Data Source connector.
+
+Use version 4.0.0 or later of the Terraform module. It requires the IBM Cloud Terraform provider version 2.7.0 or later (`>= 2.7.0, < 3.0.0`). Remove any `< 2.7.0` provider version constraint from your configuration. For known issues that affect earlier module versions, see [Terraform module issues](/docs/backup-recovery?topic=backup-recovery-data-source-connector-iks-roks-troubleshooting#terraform-module-issues).
+{: important}
 
 ## Data Source Connector Requirements
 {: #data_source_connector_requirements}
@@ -310,6 +313,28 @@ Help ensure that your cluster has sufficient CPU and memory resources. The Data 
 Datamover (DaemonSet) and Velero components are deployed automatically during source registration and are not part of the initial Data Source Connector installation.
 {: note}
 
+### Network requirements for Kubernetes and OpenShift clusters
+{: #install-data-source-connector-network-requirements}
+
+The Data Source Connector (DSC) runs inside your cluster and communicates only with the backup agent components (Velero and Datamover), the Kubernetes API server, and {{site.data.keyword.cloud_notm}} services. It never connects directly to your workload pods. The connector works on a private-only VPC cluster (no public gateway) when the following traffic is allowed. Outbound internet access is not required.
+
+| Source | Destination | Port | Protocol | Purpose | Required |
+| --- | --- | --- | --- | --- | --- |
+| Velero pod (`brs-backup-agent-<id>`) | Data Source Connector (`ibm-brs-data-source-connector`) | 3000 | TCP | Backup and metadata traffic to {{site.data.keyword.baas_full_notm}}, proxied through the connector | Yes (intra-cluster) |
+| Data Source Connector | Datamover DaemonSet (`cohesity-dm-*`, `hostPort`) | 33769 (default) | TCP | Persistent volume data stream orchestration. Use the custom port if you set one during source registration. | Yes (intra-cluster) |
+| Data Source Connector and Velero | Kubernetes or OpenShift API server (private service endpoint or VPE) | 443 | TCP | Agent lifecycle, Velero custom resource definitions, and CSI snapshot management | Yes |
+| Data Source Connector | VPE for the {{site.data.keyword.baas_full_notm}} Protection Domain (`*.private.<region>.backup-recovery.cloud.ibm.com`) | 29991, 443 | TCP | Protection Domain control and data tunnel | Yes |
+| Data Source Connector | VPE for {{site.data.keyword.cos_full_notm}} (`s3.direct.<region>.cloud-object-storage.appdomain.cloud`) | 443 | TCP | Private object storage backup and metadata streams | Yes |
+| Data Source Connector and cluster nodes | `private.iam.cloud.ibm.com` | 443 | TCP | {{site.data.keyword.cloud_notm}} IAM token exchange | Yes |
+| Cluster worker nodes | `icr.io` and `*.icr.io` | 443 | TCP | Data Source Connector and backup agent container image and Helm chart pulls | Yes |
+| Data Source Connector | `rt.cohesity.com` | 22, 443 | TCP | Reachability check for the Cohesity Support Channel, which uses Secure Shell (SSH). The Support Channel is not enabled in {{site.data.keyword.baas_full_notm}} production environments, so you can ignore the resulting warning in the connector logs. | No |
+| Data Source Connector | `time.google.com` | 123 | UDP | NTP time synchronization check. The NTP server is not currently configurable. The resulting warning in the connector logs is non-blocking, and you can ignore it. | No |
+| Data Source Connector | Public {{site.data.keyword.cos_full_notm}} hostname | 443 | TCP | Reachability check that appears in connector logs. Backups use the private or direct VPE endpoint, so a failure for the public hostname can be ignored. | No |
+{: caption="Network requirements for Kubernetes and OpenShift clusters" caption-side="bottom"}
+
+The Data Source Connector does not connect to the {{site.data.keyword.baas_full_notm}} manager. The manager communicates internally with the data protection service on the {{site.data.keyword.cloud_notm}} side, so no inbound or outbound connection between the connector and the manager is required.
+{: note}
+
 1. Identify the source cluster where you want to install the Data Source Connector. This should be the Kubernetes or OpenShift cluster that you want to back up and protect. You must have admin access to this cluster to install the Data Source Connector.
 
    List the available clusters:
@@ -594,3 +619,8 @@ kubectl get pods -n ibm-brs-data-source-connector
         -f custom-values.yaml
       ```
       {: codeblock}
+
+### Upgrading on a private-only cluster
+{: #upgrade-data-source-connector-private-cluster}
+
+The Data Source Connector upgrade does not require outbound internet access from the cluster. The container images and Helm chart are pulled from {{site.data.keyword.registryfull_notm}} (`icr.io`), and the connector reaches the {{site.data.keyword.baas_full_notm}} Protection Domain and {{site.data.keyword.cos_full_notm}} through Virtual Private Endpoints (VPEs). For the complete list of required and optional hosts and ports, see [Network requirements for Kubernetes and OpenShift clusters](#install-data-source-connector-network-requirements).

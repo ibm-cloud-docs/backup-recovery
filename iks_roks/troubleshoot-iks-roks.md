@@ -2,7 +2,7 @@
 
 copyright:
   years: 2025, 2026
-lastupdated: "2026-11-03"
+lastupdated: "2026-12-01"
 
 keywords: data source connector, iks, roks, cluster, troubleshooting
 
@@ -445,7 +445,7 @@ PartiallyFailed errors typically occur due to:
 - **Resource conflicts**: Resources that exist in the target namespace
 - **Permission issues**: Insufficient permissions to create certain resource types
 - **API version mismatches**: Resources that use deprecated or unavailable API versions in the target cluster
-- **Custom Resource Definitions (CRDs)**: Missing CRDs in the target cluster that are required by certain resources
+- **Custom Resource Definitions (CRDs)**: Missing CRDs in the target cluster that are required by certain resources. See [Recovery fails because a CRD is missing on the target cluster](#recovery-missing-crd).
 
 ### Impact and Resolution
 {: #partially-failed-resolution}
@@ -463,6 +463,28 @@ In most cases, PartiallyFailed errors are benign and do not affect the correctne
 - Help ensure all required CRDs are installed in the target cluster before attempting recovery
 - Check for resource naming conflicts in the target namespace
     {: codeblock}
+
+## Recovery fails because a CRD is missing on the target cluster
+{: #recovery-missing-crd}
+
+**Symptom**: A `kRecoverNamespaces` recovery task fails with an error similar to the following message. The resource name depends on the workload. This example uses CloudNativePG.
+
+```text
+Resource clusters.postgresql.cnpg.io not found on the target cluster.
+```
+{: screen}
+
+**Cause**: The namespace contains custom resources, but the Custom Resource Definition (CRD) that defines them does not exist on the target cluster. CRDs are cluster-scoped resources, so they are backed up and recovered only when cluster-scoped resources are turned on.
+
+**Resolution**: Use one of the following methods.
+
+- **Install the CRDs on the target cluster** (for example, by applying the operator manifest for CloudNativePG), and then run the recovery again.
+- **Recover cluster-scoped resources along with the namespace**:
+    1. Edit the protection group and turn on **Cluster scoped resources**. Then run a backup so that a snapshot with cluster resources is available.
+    2. Start a new recovery. Under **Recovery Options** \> **Cluster Resources**, turn on **Recover cluster scoped resources** and select the snapshot that contains the cluster resources.
+
+Recovering cluster-scoped resources across multiple namespace snapshots can create conflicts. Review the warning in the recovery options before you proceed.
+{: note}
 
 ## Known Issues
 {: #known-issues}
