@@ -2,7 +2,7 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-12-01"
+lastupdated: "2026-12-03"
 
 keywords: backup recovery, cli, guide
 
@@ -5282,6 +5282,2233 @@ ibmcloud backup-recovery access-token-generate \
 ```
 {: pre}
 
+
+## {{site.data.keyword.cloud_notm}} Backup and Recovery Migration CLI
+{: #brs-migration-cli}
+
+## Migration config
+{: #brs-migration-cli-config-command}
+
+Global parameters can also be stored in persistent configuration so that they do not need to be manually specified each time the plug-in is invoked. Each parameter can be configured with the `config` command and its subcommands.
+
+```sh
+ibmcloud brs-migration config
+```
+
+### `ibmcloud brs-migration config set`
+{: #brs-migration-cli-config-set-command}
+
+Set a new config value for a specific option. Each subcommand of the `set` command maps to a global option. Each subcommand accepts a single argument, the string representation of the value to store for the option.
+
+```sh
+ibmcloud brs-migration config set <option> <value>
+```
+
+#### Examples
+{: #brs-migration-config-set-command-examples}
+
+```sh
+ibmcloud brs-migration config set service-url \
+    'https://cloud.ibm.com/my-api'
+```
+{: pre}
+
+### `ibmcloud brs-migration config get`
+{: #brs-migration-cli-config-get-command}
+
+Print out the currently set value for a specific option. Each subcommand of the `get` command maps to a global option.
+
+```sh
+ibmcloud brs-migration config get <option>
+```
+
+#### Examples
+{: #brs-migration-config-get-command-examples}
+
+```sh
+ibmcloud brs-migration config get service-url
+```
+{: pre}
+
+### `ibmcloud brs-migration config unset`
+{: #brs-migration-cli-config-unset-command}
+
+Unset the currently set value for a specific option. Each subcommand of the `unset` command maps to a global option.
+
+The subcommand available for this service is `service-url`.
+
+```sh
+ibmcloud brs-migration config unset <option>
+```
+
+#### Examples
+{: #brs-migration-config-unset-command-examples}
+
+```sh
+ibmcloud brs-migration config unset service-url
+```
+{: pre}
+
+### `ibmcloud brs-migration config list`
+{: #brs-migration-cli-config-list-command}
+
+List out all of the currently set config values.
+
+```sh
+ibmcloud brs-migration config list
+```
+
+#### Examples
+{: #brs-migration-config-list-command-examples}
+
+```sh
+ibmcloud brs-migration config list
+```
+{: pre}
+
+## Workload history
+{: #brs-migration-workload-history-cli}
+
+Execution history for a workload.
+
+### `ibmcloud brs-migration workload-history-list`
+{: #brs-migration-cli-workload-history-list-command}
+
+Returns a chronological list of all completed and in-progress runs for the specified workload, including state transitions and error messages.
+
+If the `--all-pages` option is not set, the command retrieves only a single page of the collection.
+{: note}
+
+```sh
+ibmcloud brs-migration workload-history-list --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --workload-id WORKLOAD-ID [--limit LIMIT] [--start START | --all-pages] [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-workload-history-list-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--workload-id` (string)
+:   The migration service workload ID (wl-{uuid4} format). Required.
+
+    Length must be `39` characters. The value must match regular expression `/^wl-[0-9a-f-]{36}$/`.
+
+`--limit` (int64)
+:   Maximum number of resources to return per page (1–100).
+
+    The default value is `50`. The maximum value is `100`. The minimum value is `1`.
+
+`--start` (string)
+:   Pagination cursor — the value of `next` from the previous response.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--all-pages` (bool)
+:   Invoke multiple requests to display all pages of the collection for workload-history-list.
+
+#### Example
+{: #brs-migration-workload-history-list-examples}
+
+```sh
+ibmcloud brs-migration workload-history-list \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --workload-id wl-a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
+    --limit 10 \
+    --start exampleString
+```
+{: pre}
+
+## Migration
+{: #brs-migration-migration-cli}
+
+Commands for Migration resource.
+
+```sh
+ibmcloud brs-migration migration --help
+```
+
+
+### `ibmcloud brs-migration migration create`
+{: #brs-migration-cli-migration-create-command}
+
+Creates a new migration project. All hosts, volumes, workloads, and discovery jobs are scoped to this migration. Returns the assigned `id` and `crn`.
+
+```sh
+ibmcloud brs-migration migration create --name NAME --brs-crn BRS-CRN [--description DESCRIPTION] [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-migration-create-cli-options}
+
+`--name` (string)
+:   Human-readable name for this migration project. Required.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--brs-crn` (string)
+:   CRN of the {{site.data.keyword.baas_full_notm}} instance backing this migration. Required.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^crn:.+$/`.
+
+`--description` (string)
+:   Optional human-readable description of this migration.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+#### Example
+{: #brs-migration-migration-create-examples}
+
+```sh
+ibmcloud brs-migration migration create \
+    --name prod-classic-to-vpc \
+    --brs-crn crn:v1:bluemix:public:backup-recovery:us-south:a/123456:abcdef01-2345-6789-abcd-ef0123456789:: \
+    --description 'Migrate production Classic workloads to VPC'
+```
+{: pre}
+
+### `ibmcloud brs-migration migration list`
+{: #brs-migration-cli-migration-list-command}
+
+Returns a paginated list of all migration projects for this account.
+
+If the `--all-pages` option is not set, the command retrieves only a single page of the collection.
+{: note}
+
+```sh
+ibmcloud brs-migration migration list --brs-crn BRS-CRN [--limit LIMIT] [--start START | --all-pages] [--state active | completed | deleted] [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-migration-list-cli-options}
+
+`--brs-crn` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance CRN to filter migrations by. Required.
+
+`--limit` (int64)
+:   Maximum number of resources to return per page (1–100).
+
+    The default value is `50`. The maximum value is `100`. The minimum value is `1`.
+
+`--start` (string)
+:   Pagination cursor — the value of `next` from the previous response.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--state` (string)
+:   Filter by migration state.
+
+    Allowable values are: `active`, `completed`, `deleted`.
+
+`--all-pages` (bool)
+:   Invoke multiple requests to display all pages of the collection for migration-list.
+
+#### Example
+{: #brs-migration-migration-list-examples}
+
+```sh
+ibmcloud brs-migration migration list \
+    --brs-crn exampleString \
+    --limit 10 \
+    --start exampleString \
+    --state active
+```
+{: pre}
+
+### `ibmcloud brs-migration migration get`
+{: #brs-migration-cli-migration-get-command}
+
+Returns the full detail record for a migration project.
+
+```sh
+ibmcloud brs-migration migration get --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-migration-get-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+#### Example
+{: #brs-migration-migration-get-examples}
+
+```sh
+ibmcloud brs-migration migration get \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab
+```
+{: pre}
+
+### `ibmcloud brs-migration migration update`
+{: #brs-migration-cli-migration-update-command}
+
+Updates the `name` or `description` of a migration project.
+
+```sh
+ibmcloud brs-migration migration update --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID [--name NAME] [--description DESCRIPTION] [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-migration-update-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--name` (string)
+:   New name for the migration project.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--description` (string)
+:   New description for the migration project.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+#### Example
+{: #brs-migration-migration-update-examples}
+
+```sh
+ibmcloud brs-migration migration update \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --name prod-classic-to-vpc-v2 \
+    --description 'Updated migration description'
+```
+{: pre}
+
+### `ibmcloud brs-migration migration delete`
+{: #brs-migration-cli-migration-delete-command}
+
+Permanently deletes a migration project and all its child resources. Returns 409 if any child workload has an active run.
+
+```sh
+ibmcloud brs-migration migration delete --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-migration-delete-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+#### Example
+{: #brs-migration-migration-delete-examples}
+
+```sh
+ibmcloud brs-migration migration delete \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab
+```
+{: pre}
+
+## Migration host
+{: #brs-migration-host-cli}
+
+Commands for Host resource.
+
+```sh
+ibmcloud brs-migration host --help
+```
+
+
+### `ibmcloud brs-migration host register`
+{: #brs-migration-cli-host-register-command}
+
+Registers a compute host into the migration project. The service enriches the record by querying the underlying {{site.data.keyword.cloud_notm}} infrastructure API.
+
+```sh
+ibmcloud brs-migration host register --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --type virtual_server | bare_metal --env classic | vpc --global-identifier GLOBAL-IDENTIFIER [--datacenter DATACENTER] [--region REGION] [--zone ZONE] [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-host-register-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--type` (string)
+:   Whether the host is a Virtual Server Instance or bare metal server. Required.
+
+    Allowable values are: `virtual_server`, `bare_metal`.
+
+`--env` (string)
+:   Infrastructure environment this host belongs to. Required.
+
+    Allowable values are: `classic`, `vpc`.
+
+`--global-identifier` (string)
+:   Raw infrastructure ID of the host (Classic numeric ID or VPC UUID). Required.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--datacenter` (string)
+:   Classic datacenter slug. Required when `env` is `classic`.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--region` (string)
+:   VPC region. Required when `env` is `vpc`.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--zone` (string)
+:   VPC zone. Required when `env` is `vpc`.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+#### Example
+{: #brs-migration-host-register-examples}
+
+```sh
+ibmcloud brs-migration host register \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --type virtual_server \
+    --env classic \
+    --global-identifier a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
+    --datacenter dal10 \
+    --region exampleString \
+    --zone exampleString
+```
+{: pre}
+
+### `ibmcloud brs-migration host list`
+{: #brs-migration-cli-host-list-command}
+
+Returns a paginated list of all registered hosts for this migration.
+
+If the `--all-pages` option is not set, the command retrieves only a single page of the collection.
+{: note}
+
+```sh
+ibmcloud brs-migration host list --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID [--limit LIMIT] [--start START | --all-pages] [--env classic | vpc] [--type virtual_server | bare_metal] [--migrated=MIGRATED] [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-host-list-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--limit` (int64)
+:   Maximum number of resources to return per page (1–100).
+
+    The default value is `50`. The maximum value is `100`. The minimum value is `1`.
+
+`--start` (string)
+:   Pagination cursor — the value of `next` from the previous response.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--env` (string)
+:   Filter by infrastructure environment.
+
+    Allowable values are: `classic`, `vpc`.
+
+`--type` (string)
+:   Filter by compute type.
+
+    Allowable values are: `virtual_server`, `bare_metal`.
+
+`--migrated` (bool)
+:   Filter by migration status.
+
+`--all-pages` (bool)
+:   Invoke multiple requests to display all pages of the collection for host-list.
+
+#### Example
+{: #brs-migration-host-list-examples}
+
+```sh
+ibmcloud brs-migration host list \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --limit 10 \
+    --start exampleString \
+    --env classic \
+    --type virtual_server \
+    --migrated=true
+```
+{: pre}
+
+### `ibmcloud brs-migration host get`
+{: #brs-migration-cli-host-get-command}
+
+Retrieves the full detail record for a registered host, including live infrastructure compute attributes.
+
+```sh
+ibmcloud brs-migration host get --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --host-id HOST-ID [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-host-get-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--host-id` (string)
+:   The migration service host ID (host-{uuid4} format). Required.
+
+    Length must be `41` characters. The value must match regular expression `/^host-[0-9a-f-]{36}$/`.
+
+#### Example
+{: #brs-migration-host-get-examples}
+
+```sh
+ibmcloud brs-migration host get \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --host-id host-a1b2c3d4-e5f6-7890-abcd-ef1234567890
+```
+{: pre}
+
+### `ibmcloud brs-migration host delete`
+{: #brs-migration-cli-host-delete-command}
+
+Removes a registered host from the migration. Returns 409 if the host is referenced by an active workload.
+
+```sh
+ibmcloud brs-migration host delete --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --host-id HOST-ID [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-host-delete-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--host-id` (string)
+:   The migration service host ID (host-{uuid4} format). Required.
+
+    Length must be `41` characters. The value must match regular expression `/^host-[0-9a-f-]{36}$/`.
+
+#### Example
+{: #brs-migration-host-delete-examples}
+
+```sh
+ibmcloud brs-migration host delete \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --host-id host-a1b2c3d4-e5f6-7890-abcd-ef1234567890
+```
+{: pre}
+
+### `ibmcloud brs-migration host status`
+{: #brs-migration-cli-host-status-command}
+
+Fetches real-time state and resource details for the host directly from the underlying infrastructure (Classic or VPC). Compute fields are refreshed from the infrastructure API at call time. Returns the same `Host` schema as `GET /migrations/{migration_id}/hosts/{host_id}` for consistency.
+
+```sh
+ibmcloud brs-migration host status --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --host-id HOST-ID [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-host-status-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--host-id` (string)
+:   The migration service host ID (host-{uuid4} format). Required.
+
+    Length must be `41` characters. The value must match regular expression `/^host-[0-9a-f-]{36}$/`.
+
+#### Example
+{: #brs-migration-host-status-examples}
+
+```sh
+ibmcloud brs-migration host status \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --host-id host-a1b2c3d4-e5f6-7890-abcd-ef1234567890
+```
+{: pre}
+
+## Migration volume
+{: #brs-migration-volume-cli}
+
+Commands for Volume resource.
+
+```sh
+ibmcloud brs-migration volume --help
+```
+
+
+### `ibmcloud brs-migration volume register`
+{: #brs-migration-cli-volume-register-command}
+
+Registers a storage volume into the migration project. The service enriches the record by querying the underlying {{site.data.keyword.cloud_notm}} infrastructure API.
+
+```sh
+ibmcloud brs-migration volume register --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --env classic | vpc --storage-type block | file | san | local --global-identifier GLOBAL-IDENTIFIER [--datacenter DATACENTER] [--region REGION] [--zone ZONE] [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-volume-register-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--env` (string)
+:   Infrastructure environment this volume belongs to. Required.
+
+    Allowable values are: `classic`, `vpc`.
+
+`--storage-type` (string)
+:   Storage type of the volume. Required.
+
+    Allowable values are: `block`, `file`, `san`, `local`.
+
+`--global-identifier` (string)
+:   Raw infrastructure volume ID (Classic numeric string or VPC UUID). Required.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--datacenter` (string)
+:   Classic datacenter slug. Required when `env` is `classic`.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--region` (string)
+:   VPC region. Required when `env` is `vpc`.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--zone` (string)
+:   VPC zone. Required when `env` is `vpc`.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+#### Example
+{: #brs-migration-volume-register-examples}
+
+```sh
+ibmcloud brs-migration volume register \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --env vpc \
+    --storage-type block \
+    --global-identifier r134-abcdef01-2345-6789-abcd-ef0123456789 \
+    --datacenter exampleString \
+    --region us-south \
+    --zone us-south-1
+```
+{: pre}
+
+### `ibmcloud brs-migration volume list`
+{: #brs-migration-cli-volume-list-command}
+
+Returns a paginated list of all registered volumes for this migration.
+
+If the `--all-pages` option is not set, the command retrieves only a single page of the collection.
+{: note}
+
+```sh
+ibmcloud brs-migration volume list --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID [--limit LIMIT] [--start START | --all-pages] [--env classic | vpc] [--storage-type block | file | san | local] [--migrated=MIGRATED] [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-volume-list-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--limit` (int64)
+:   Maximum number of resources to return per page (1–100).
+
+    The default value is `50`. The maximum value is `100`. The minimum value is `1`.
+
+`--start` (string)
+:   Pagination cursor — the value of `next` from the previous response.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--env` (string)
+:   Filter by infrastructure environment.
+
+    Allowable values are: `classic`, `vpc`.
+
+`--storage-type` (string)
+:   Filter by storage type.
+
+    Allowable values are: `block`, `file`, `san`, `local`.
+
+`--migrated` (bool)
+:   Filter by migration status.
+
+`--all-pages` (bool)
+:   Invoke multiple requests to display all pages of the collection for volume-list.
+
+#### Example
+{: #brs-migration-volume-list-examples}
+
+```sh
+ibmcloud brs-migration volume list \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --limit 10 \
+    --start exampleString \
+    --env classic \
+    --storage-type block \
+    --migrated=true
+```
+{: pre}
+
+### `ibmcloud brs-migration volume get`
+{: #brs-migration-cli-volume-get-command}
+
+Retrieves the full detail record for a registered volume, including current infrastructure storage attributes.
+
+```sh
+ibmcloud brs-migration volume get --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --volume-id VOLUME-ID [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-volume-get-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--volume-id` (string)
+:   The migration service volume ID (vol-{uuid4} format). Required.
+
+    Length must be `40` characters. The value must match regular expression `/^vol-[0-9a-f-]{36}$/`.
+
+#### Example
+{: #brs-migration-volume-get-examples}
+
+```sh
+ibmcloud brs-migration volume get \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --volume-id vol-b1c2d3e4-f5a6-7890-bcde-f01234567890
+```
+{: pre}
+
+### `ibmcloud brs-migration volume update`
+{: #brs-migration-cli-volume-update-command}
+
+Replaces the `host_attachments` array on a registered volume. The full replacement array must be supplied — this is not a merge patch. Use an empty array to clear all attachments.
+
+```sh
+ibmcloud brs-migration volume update --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --volume-id VOLUME-ID --host-attachments (HOST-ATTACHMENTS | @HOST-ATTACHMENTS-FILE) [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-volume-update-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--volume-id` (string)
+:   The migration service volume ID (vol-{uuid4} format). Required.
+
+    Length must be `40` characters. The value must match regular expression `/^vol-[0-9a-f-]{36}$/`.
+
+`--host-attachments` ([`HostAttachment[]`](#cli-host-attachment-example-schema))
+:   Full replacement array of HostAttachment records. Required.
+
+    The maximum length is `1000` items. The minimum length is `0` items.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example, `--host-attachments=@path/to/file.json`.
+
+#### Example
+{: #brs-migration-volume-update-examples}
+
+```sh
+ibmcloud brs-migration volume update \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --volume-id vol-b1c2d3e4-f5a6-7890-bcde-f01234567890 \
+    --host-attachments '[{"host_id": "host-a1b2c3d4-e5f6-7890-abcd-ef1234567890", "mount_path": "/mnt/data", "type": "ext4", "block_device": "/dev/xvdc", "device_id": "0717-80b3e36e-41f4-40e9-bd56-beae81792a68-679qb"}]'
+```
+{: pre}
+
+### `ibmcloud brs-migration volume delete`
+{: #brs-migration-cli-volume-delete-command}
+
+Removes a registered volume from the migration. Returns 409 if the volume is referenced by an active workload.
+
+```sh
+ibmcloud brs-migration volume delete --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --volume-id VOLUME-ID [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-volume-delete-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--volume-id` (string)
+:   The migration service volume ID (vol-{uuid4} format). Required.
+
+    Length must be `40` characters. The value must match regular expression `/^vol-[0-9a-f-]{36}$/`.
+
+#### Example
+{: #brs-migration-volume-delete-examples}
+
+```sh
+ibmcloud brs-migration volume delete \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --volume-id vol-b1c2d3e4-f5a6-7890-bcde-f01234567890
+```
+{: pre}
+
+## Migration workload
+{: #brs-migration-workload-cli}
+
+Commands for Workload resource.
+
+```sh
+ibmcloud brs-migration workload --help
+```
+
+
+### `ibmcloud brs-migration workload create`
+{: #brs-migration-cli-workload-create-command}
+
+Creates a new migration workload. A workload groups a source host, one or more data payloads, and optional scheduling rules into a single managed migration unit.
+
+```sh
+ibmcloud brs-migration workload create --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --payloads (PAYLOADS | @PAYLOADS-FILE) [--name NAME] [--workload-type classic_to_vpc | vpc_to_vpc] [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-workload-create-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--payloads` ([`WorkloadPayloadMappingInput[]`](#cli-workload-payload-mapping-input-example-schema))
+:   One or more source-to-destination host mappings with data specifications. Required.
+
+    The maximum length is `1000` items. The minimum length is `0` items.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example, `--payloads=@path/to/file.json`.
+
+`--name` (string)
+:   Optional human-readable name for the workload.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--workload-type` (string)
+:   Migration workload type. Determines the allowed source and destination host environments. Defaults to `classic_to_vpc` for backward compatibility.
+
+    The default value is `classic_to_vpc`. Allowable values are: `classic_to_vpc`, `vpc_to_vpc`.
+
+#### Example
+{: #brs-migration-workload-create-examples}
+
+```sh
+ibmcloud brs-migration workload create \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --payloads '[{"source_host_id": "host-a1b2c3d4-e5f6-7890-abcd-ef1234567890", "destination_host_id": "host-b2c3d4e5-f6a7-8901-bcde-f01234567890", "data_specs": [{"data_format": "raw", "source": {"volume_id": "vol-b1c2d3e4-f5a6-7890-bcde-f01234567890", "type": "ext4", "path": "/mnt/data"}, "destination": {"volume_id": "vol-b1c2d3e4-f5a6-7890-bcde-f01234567890", "type": "ext4", "path": "/mnt/data"}}]}]' \
+    --name prod-to-vpc-migration \
+    --workload-type classic_to_vpc
+```
+{: pre}
+
+### `ibmcloud brs-migration workload list`
+{: #brs-migration-cli-workload-list-command}
+
+Returns a paginated list of all migration workloads for this migration.
+
+If the `--all-pages` option is not set, the command retrieves only a single page of the collection.
+{: note}
+
+```sh
+ibmcloud brs-migration workload list --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID [--limit LIMIT] [--start START | --all-pages] [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-workload-list-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--limit` (int64)
+:   Maximum number of resources to return per page (1–100).
+
+    The default value is `50`. The maximum value is `100`. The minimum value is `1`.
+
+`--start` (string)
+:   Pagination cursor — the value of `next` from the previous response.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--all-pages` (bool)
+:   Invoke multiple requests to display all pages of the collection for workload-list.
+
+#### Example
+{: #brs-migration-workload-list-examples}
+
+```sh
+ibmcloud brs-migration workload list \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --limit 10 \
+    --start exampleString
+```
+{: pre}
+
+### `ibmcloud brs-migration workload get`
+{: #brs-migration-cli-workload-get-command}
+
+Returns the full state of a migration workload, including schedule, payload list, and the last-run summary.
+
+```sh
+ibmcloud brs-migration workload get --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --workload-id WORKLOAD-ID [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-workload-get-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--workload-id` (string)
+:   The migration service workload ID (wl-{uuid4} format). Required.
+
+    Length must be `39` characters. The value must match regular expression `/^wl-[0-9a-f-]{36}$/`.
+
+#### Example
+{: #brs-migration-workload-get-examples}
+
+```sh
+ibmcloud brs-migration workload get \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --workload-id wl-a1b2c3d4-e5f6-7890-abcd-ef1234567890
+```
+{: pre}
+
+### `ibmcloud brs-migration workload delete`
+{: #brs-migration-cli-workload-delete-command}
+
+Permanently removes the workload record and all associated history from the migration service (metadata cleanup). If the workload has an active schedule, the server also tears down the {{site.data.keyword.baas_full_notm}} resources provisioned for it:
+
+- Deletes the {{site.data.keyword.baas_full_notm}} protection group
+- Deletes the {{site.data.keyword.baas_full_notm}} protection policy
+- Unregisters source hosts from {{site.data.keyword.baas_full_notm}}
+- Deletes {{site.data.keyword.baas_full_notm}} connections for each host
+- Removes any stored backup snapshots tied to this workload
+
+Source cloud resources (Classic VSIs, VPC VSIs, volumes) are **never** deleted by this call. Use `POST /migrations/{migration_id}/workloads/{workload_id}/complete` to mark hosts and volumes as migrated before deleting the workload record. Returns 409 if a run is currently in progress (`state: running`). Cancel the active run first or wait for it to finish.
+
+```sh
+ibmcloud brs-migration workload delete --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --workload-id WORKLOAD-ID [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-workload-delete-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--workload-id` (string)
+:   The migration service workload ID (wl-{uuid4} format). Required.
+
+    Length must be `39` characters. The value must match regular expression `/^wl-[0-9a-f-]{36}$/`.
+
+#### Example
+{: #brs-migration-workload-delete-examples}
+
+```sh
+ibmcloud brs-migration workload delete \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --workload-id wl-a1b2c3d4-e5f6-7890-abcd-ef1234567890
+```
+{: pre}
+
+### `ibmcloud brs-migration workload mark-complete`
+{: #brs-migration-cli-workload-mark-complete-command}
+
+Signals that migration is done and triggers the following sequence:
+
+1. **Mark migrated** — sets `migrated: true` on all source hosts and source volumes referenced by this workload's payloads.
+2. **{{site.data.keyword.baas_full_notm}} cleanup** — tears down all {{site.data.keyword.baas_full_notm}} billable resources provisioned for this workload (protection group, protection policy, {{site.data.keyword.baas_full_notm}} connections, backup snapshots, stored recovery points).
+3. **Source resource deletion** (opt-in) — when `deleteSourceResources` is `true`, the service issues {{site.data.keyword.cloud_notm}} API calls to delete the original source VSIs/BMs and their attached volumes. Defaults to `false`. Irreversible — use with caution.
+
+The workload transitions to `state: completed` on success. Poll `GET /migrations/{migration_id}/workloads/{workload_id}` to confirm the transition; the response includes `completedAt` after the operation finishes.
+
+```sh
+ibmcloud brs-migration workload mark-complete --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --workload-id WORKLOAD-ID [--delete-source-resources=DELETE-SOURCE-RESOURCES] [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-workload-mark-complete-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--workload-id` (string)
+:   The migration service workload ID (wl-{uuid4} format). Required.
+
+    Length must be `39` characters. The value must match regular expression `/^wl-[0-9a-f-]{36}$/`.
+
+`--delete-source-resources` (bool)
+:   When `true`, permanently deletes the original source infrastructure resources after {{site.data.keyword.baas_full_notm}} cleanup completes. Irreversible.
+
+    The default value is `false`.
+
+#### Example
+{: #brs-migration-workload-mark-complete-examples}
+
+```sh
+ibmcloud brs-migration workload mark-complete \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --workload-id wl-a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
+    --delete-source-resources=false
+```
+{: pre}
+
+## Workload schedule
+{: #brs-migration-workload-schedule-cli}
+
+Commands for WorkloadSchedule resource.
+
+```sh
+ibmcloud brs-migration workload-schedule --help
+```
+
+
+### `ibmcloud brs-migration workload-schedule get`
+{: #brs-migration-cli-workload-schedule-get-command}
+
+Returns the current backup-and-replication schedule for the specified workload.
+
+```sh
+ibmcloud brs-migration workload-schedule get --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --workload-id WORKLOAD-ID [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-workload-schedule-get-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--workload-id` (string)
+:   The migration service workload ID (wl-{uuid4} format). Required.
+
+    Length must be `39` characters. The value must match regular expression `/^wl-[0-9a-f-]{36}$/`.
+
+#### Example
+{: #brs-migration-workload-schedule-get-examples}
+
+```sh
+ibmcloud brs-migration workload-schedule get \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --workload-id wl-a1b2c3d4-e5f6-7890-abcd-ef1234567890
+```
+{: pre}
+
+### `ibmcloud brs-migration workload-schedule set`
+{: #brs-migration-cli-workload-schedule-set-command}
+
+Creates or fully replaces the replication schedule for a workload. Triggers asynchronous migration setup if the workload is in the `created` state.
+
+```sh
+ibmcloud brs-migration workload-schedule set --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --workload-id WORKLOAD-ID --blackout-window (BLACKOUT-WINDOW | @BLACKOUT-WINDOW-FILE) --extended-retention (EXTENDED-RETENTION | @EXTENDED-RETENTION-FILE) {--backup-policy (BACKUP-POLICY | @BACKUP-POLICY-FILE) | (--backup-policy-regular BACKUP-POLICY-REGULAR | @BACKUP-POLICY-REGULAR-FILE) (--backup-policy-log BACKUP-POLICY-LOG | @BACKUP-POLICY-LOG-FILE)} [--name NAME] [--description DESCRIPTION] [--retry-options (RETRY-OPTIONS | @RETRY-OPTIONS-FILE) | --retry-options-retries RETRY-OPTIONS-RETRIES --retry-options-retry-interval-mins RETRY-OPTIONS-RETRY-INTERVAL-MINS] [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-workload-schedule-set-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--workload-id` (string)
+:   The migration service workload ID (wl-{uuid4} format). Required.
+
+    Length must be `39` characters. The value must match regular expression `/^wl-[0-9a-f-]{36}$/`.
+
+`--blackout-window` ([`BlackoutWindow[]`](#cli-blackout-window-example-schema))
+:   List of blackout windows during which new runs are not started. Required.
+
+    The maximum length is `1000` items. The minimum length is `0` items.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example, `--blackout-window=@path/to/file.json`.
+
+`--extended-retention` ([`ExtendedRetentionPolicy[]`](#cli-extended-retention-policy-example-schema))
+:   Additional retention policies applied on top of regular retention. Required.
+
+    The maximum length is `1000` items. The minimum length is `0` items.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example, `--extended-retention=@path/to/file.json`.
+
+`--backup-policy` ([`BackupPolicy`](#cli-backup-policy-example-schema))
+:   Specifies the backup schedule and retentions of a protection policy. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example, `--backup-policy=@path/to/file.json`.
+
+`--name` (string)
+:   Human-readable name for the schedule / protection policy.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--description` (string)
+:   Optional description of the schedule.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--retry-options` ([`WorkloadScheduleRetryOptions`](#cli-workload-schedule-retry-options-example-schema))
+:   Controls how failed runs are retried. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example, `--retry-options=@path/to/file.json`.
+
+`--backup-policy-regular` ([`RegularBackupPolicy`](#cli-regular-backup-policy-example-schema))
+:   Specifies the incremental and full backup schedule settings with retention. When `incremental` or `full` is provided, `retention` must also be provided — the {{site.data.keyword.baas_full_notm}} API returns a 400 if a schedule is present without retention. When neither schedule is supplied, a default daily incremental with 30-day retention is applied automatically by the service. This option provides a value for a sub-field of the JSON option 'backup-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example, `--backup-policy-regular=@path/to/file.json`.
+
+`--backup-policy-log` ([`BackupPolicyLog`](#cli-backup-policy-log-example-schema))
+:   Specifies log backup schedule settings for database workloads. This option provides a value for a sub-field of the JSON option 'backup-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example, `--backup-policy-log=@path/to/file.json`.
+
+`--retry-options-retries` (int64)
+:   Number of retry attempts before the run is marked failed. This option provides a value for a sub-field of the JSON option 'retry-options'. It is mutually exclusive with that option.
+
+    The maximum value is `10`. The minimum value is `0`.
+
+`--retry-options-retry-interval-mins` (int64)
+:   Minutes to wait between retry attempts. This option provides a value for a sub-field of the JSON option 'retry-options'. It is mutually exclusive with that option.
+
+    The maximum value is `1440`. The minimum value is `1`.
+
+#### Examples
+{: #brs-migration-workload-schedule-set-examples}
+
+```sh
+ibmcloud brs-migration workload-schedule set \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --workload-id wl-a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
+    --backup-policy '{"regular": {"incremental": {"schedule": {"unit": "days", "minute_schedule": {"frequency": 1}, "hour_schedule": {"frequency": 1}, "day_schedule": {"frequency": 1}, "week_schedule": {"day_of_week": ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"]}, "month_schedule": {"day_of_week": ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"], "week_of_month": "first", "day_of_month": 1}, "year_schedule": {"day_of_year": "first"}}}, "full": {"schedule": {"unit": "weeks", "day_schedule": {"frequency": 1}, "week_schedule": {"day_of_week": ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"]}, "month_schedule": {"day_of_week": ["sunday","monday","tuesday","wednesday","thursday","friday","saturday"], "week_of_month": "first", "day_of_month": 1}, "year_schedule": {"day_of_year": "first"}}}, "retention": {"unit": "days", "duration": 30}}, "log": {"schedule": {"unit": "minutes", "minute_schedule": {"frequency": 1}, "hour_schedule": {"frequency": 1}}}}' \
+    --blackout-window '[{"day": "sunday", "start_time": {"hour": 0, "minute": 0, "timezone": "America/New_York"}, "end_time": {"hour": 0, "minute": 0, "timezone": "America/New_York"}}]' \
+    --extended-retention '[{"schedule": {"unit": "runs", "frequency": 1}, "retention": {"unit": "days", "duration": 1}, "run_type": "regular"}]' \
+    --name daily-incremental-weekly-full \
+    --description 'Daily incremental with weekly full backup and 30-day retention' \
+    --retry-options '{"retries": 0, "retry_interval_mins": 1}'
+```
+{: pre}
+
+Alternatively, granular options are available for the sub-fields of JSON string options:
+```sh
+ibmcloud brs-migration workload-schedule set \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --workload-id wl-a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
+    --blackout-window '[blackoutWindow]' \
+    --extended-retention '[extendedRetentionPolicy]' \
+    --name daily-incremental-weekly-full \
+    --description 'Daily incremental with weekly full backup and 30-day retention' \
+    --backup-policy-regular regularBackupPolicy \
+    --backup-policy-log backupPolicyLog \
+    --retry-options-retries 0 \
+    --retry-options-retry-interval-mins 1
+```
+{: pre}
+
+### `ibmcloud brs-migration workload-schedule delete`
+{: #brs-migration-cli-workload-schedule-delete-command}
+
+Removes the replication schedule from a workload, returning it to the `created` state. Any in-progress run is allowed to finish.
+
+```sh
+ibmcloud brs-migration workload-schedule delete --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --workload-id WORKLOAD-ID [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-workload-schedule-delete-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--workload-id` (string)
+:   The migration service workload ID (wl-{uuid4} format). Required.
+
+    Length must be `39` characters. The value must match regular expression `/^wl-[0-9a-f-]{36}$/`.
+
+#### Example
+{: #brs-migration-workload-schedule-delete-examples}
+
+```sh
+ibmcloud brs-migration workload-schedule delete \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --workload-id wl-a1b2c3d4-e5f6-7890-abcd-ef1234567890
+```
+{: pre}
+
+## Workload payload
+{: #brs-migration-workload-payload-cli}
+
+Commands for WorkloadPayload resource.
+
+```sh
+ibmcloud brs-migration workload-payload --help
+```
+
+
+### `ibmcloud brs-migration workload-payload create`
+{: #brs-migration-cli-workload-payload-create-command}
+
+Adds a data-payload mapping to the workload. A payload defines a source volume and how it should be replicated to its destination.
+
+```sh
+ibmcloud brs-migration workload-payload create --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --workload-id WORKLOAD-ID --source-host-id SOURCE-HOST-ID --destination-host-id DESTINATION-HOST-ID --data-specs (DATA-SPECS | @DATA-SPECS-FILE) [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-workload-payload-create-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--workload-id` (string)
+:   The migration service workload ID (wl-{uuid4} format). Required.
+
+    Length must be `39` characters. The value must match regular expression `/^wl-[0-9a-f-]{36}$/`.
+
+`--source-host-id` (string)
+:   Migration service ID of the source host. Required.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--destination-host-id` (string)
+:   Migration service ID of the destination host. Required.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--data-specs` ([`DataSpec[]`](#cli-data-spec-example-schema))
+:   One or more data specifications for this payload. Required.
+
+    The maximum length is `1000` items. The minimum length is `0` items.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example, `--data-specs=@path/to/file.json`.
+
+#### Example
+{: #brs-migration-workload-payload-create-examples}
+
+```sh
+ibmcloud brs-migration workload-payload create \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --workload-id wl-a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
+    --source-host-id host-a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
+    --destination-host-id host-b2c3d4e5-f6a7-8901-bcde-f01234567890 \
+    --data-specs '[{"data_format": "raw", "source": {"volume_id": "vol-b1c2d3e4-f5a6-7890-bcde-f01234567890", "type": "ext4", "path": "/mnt/data"}, "destination": {"volume_id": "vol-b1c2d3e4-f5a6-7890-bcde-f01234567890", "type": "ext4", "path": "/mnt/data"}}]'
+```
+{: pre}
+
+### `ibmcloud brs-migration workload-payload list`
+{: #brs-migration-cli-workload-payload-list-command}
+
+Returns all data-payload mappings registered against the specified workload.
+
+If the `--all-pages` option is not set, the command retrieves only a single page of the collection.
+{: note}
+
+```sh
+ibmcloud brs-migration workload-payload list --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --workload-id WORKLOAD-ID [--limit LIMIT] [--start START | --all-pages] [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-workload-payload-list-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--workload-id` (string)
+:   The migration service workload ID (wl-{uuid4} format). Required.
+
+    Length must be `39` characters. The value must match regular expression `/^wl-[0-9a-f-]{36}$/`.
+
+`--limit` (int64)
+:   Maximum number of resources to return per page (1–100).
+
+    The default value is `50`. The maximum value is `100`. The minimum value is `1`.
+
+`--start` (string)
+:   Pagination cursor — the value of `next` from the previous response.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--all-pages` (bool)
+:   Invoke multiple requests to display all pages of the collection for workload-payload-list.
+
+#### Example
+{: #brs-migration-workload-payload-list-examples}
+
+```sh
+ibmcloud brs-migration workload-payload list \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --workload-id wl-a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
+    --limit 10 \
+    --start exampleString
+```
+{: pre}
+
+### `ibmcloud brs-migration workload-payload delete`
+{: #brs-migration-cli-workload-payload-delete-command}
+
+Removes a payload mapping from the workload. The workload must not have an active run referencing this payload.
+
+```sh
+ibmcloud brs-migration workload-payload delete --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --workload-id WORKLOAD-ID --payload-id PAYLOAD-ID [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-workload-payload-delete-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--workload-id` (string)
+:   The migration service workload ID (wl-{uuid4} format). Required.
+
+    Length must be `39` characters. The value must match regular expression `/^wl-[0-9a-f-]{36}$/`.
+
+`--payload-id` (string)
+:   The migration service payload ID (pl-{uuid4} format). Required.
+
+    Length must be `39` characters. The value must match regular expression `/^pl-[0-9a-f-]{36}$/`.
+
+#### Example
+{: #brs-migration-workload-payload-delete-examples}
+
+```sh
+ibmcloud brs-migration workload-payload delete \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --workload-id wl-a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
+    --payload-id pl-c3d4e5f6-a7b8-9012-cdef-012345678901
+```
+{: pre}
+
+## Workload run
+{: #brs-migration-workload-run-cli}
+
+Commands for WorkloadRun resource.
+
+```sh
+ibmcloud brs-migration workload-run --help
+```
+
+
+### `ibmcloud brs-migration workload-run create`
+{: #brs-migration-cli-workload-run-create-command}
+
+Immediately queues a run for the workload, bypassing its configured schedule. The server accepts the request and returns a run ID. The actual run may start shortly after if the system is busy. Poll `GET /migrations/{migration_id}/workloads/{workload_id}/runs/{run_id}` for status.
+
+```sh
+ibmcloud brs-migration workload-run create --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --workload-id WORKLOAD-ID --backup-type full | incremental [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-workload-run-create-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--workload-id` (string)
+:   The migration service workload ID (wl-{uuid4} format). Required.
+
+    Length must be `39` characters. The value must match regular expression `/^wl-[0-9a-f-]{36}$/`.
+
+`--backup-type` (string)
+:   Type of backup to execute. Required.
+
+    The default value is `incremental`. Allowable values are: `full`, `incremental`.
+
+#### Example
+{: #brs-migration-workload-run-create-examples}
+
+```sh
+ibmcloud brs-migration workload-run create \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --workload-id wl-a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
+    --backup-type incremental
+```
+{: pre}
+
+### `ibmcloud brs-migration workload-run list`
+{: #brs-migration-cli-workload-run-list-command}
+
+Returns the history of all runs (scheduled and on-demand) for the given workload, ordered by `startedAt` descending.
+
+If the `--all-pages` option is not set, the command retrieves only a single page of the collection.
+{: note}
+
+```sh
+ibmcloud brs-migration workload-run list --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --workload-id WORKLOAD-ID [--limit LIMIT] [--start START | --all-pages] [--status accepted,running,canceling,canceled,succeeded,failed] [--run-type scheduled | on_demand] [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-workload-run-list-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--workload-id` (string)
+:   The migration service workload ID (wl-{uuid4} format). Required.
+
+    Length must be `39` characters. The value must match regular expression `/^wl-[0-9a-f-]{36}$/`.
+
+`--limit` (int64)
+:   Maximum number of resources to return per page (1–100).
+
+    The default value is `50`. The maximum value is `100`. The minimum value is `1`.
+
+`--start` (string)
+:   Pagination cursor — the value of `next` from the previous response.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--status` ([]string)
+:   Filter by run status.
+
+    Allowable list items are: `accepted`, `running`, `canceling`, `canceled`, `succeeded`, `failed`. The maximum length is `1000` items. The minimum length is `0` items.
+
+`--run-type` (string)
+:   Filter by run type (scheduled or on-demand).
+
+    Allowable values are: `scheduled`, `on_demand`.
+
+`--all-pages` (bool)
+:   Invoke multiple requests to display all pages of the collection for workload-run-list.
+
+#### Example
+{: #brs-migration-workload-run-list-examples}
+
+```sh
+ibmcloud brs-migration workload-run list \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --workload-id wl-a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
+    --limit 10 \
+    --start exampleString \
+    --status accepted,running,canceling,canceled,succeeded,failed \
+    --run-type scheduled
+```
+{: pre}
+
+### `ibmcloud brs-migration workload-run get`
+{: #brs-migration-cli-workload-run-get-command}
+
+Returns the current state and metadata for a specific workload run. Use this to poll status after triggering an on-demand run.
+
+```sh
+ibmcloud brs-migration workload-run get --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --workload-id WORKLOAD-ID --run-id RUN-ID [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-workload-run-get-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--workload-id` (string)
+:   The migration service workload ID (wl-{uuid4} format). Required.
+
+    Length must be `39` characters. The value must match regular expression `/^wl-[0-9a-f-]{36}$/`.
+
+`--run-id` (string)
+:   The migration service run ID (run-{uuid4} format). Required.
+
+    Length must be `40` characters. The value must match regular expression `/^run-[0-9a-f-]{36}$/`.
+
+#### Example
+{: #brs-migration-workload-run-get-examples}
+
+```sh
+ibmcloud brs-migration workload-run get \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --workload-id wl-a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
+    --run-id run-e5f6a7b8-c9d0-1234-ef01-234567890123
+```
+{: pre}
+
+### `ibmcloud brs-migration workload-run cancel`
+{: #brs-migration-cli-workload-run-cancel-command}
+
+Cancels an accepted or running workload run. Transitions the run to `canceling`. Returns 409 if the run is already canceling or in a terminal state.
+
+```sh
+ibmcloud brs-migration workload-run cancel --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --workload-id WORKLOAD-ID --run-id RUN-ID [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-workload-run-cancel-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--workload-id` (string)
+:   The migration service workload ID (wl-{uuid4} format). Required.
+
+    Length must be `39` characters. The value must match regular expression `/^wl-[0-9a-f-]{36}$/`.
+
+`--run-id` (string)
+:   The migration service run ID (run-{uuid4} format). Required.
+
+    Length must be `40` characters. The value must match regular expression `/^run-[0-9a-f-]{36}$/`.
+
+#### Example
+{: #brs-migration-workload-run-cancel-examples}
+
+```sh
+ibmcloud brs-migration workload-run cancel \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --workload-id wl-a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
+    --run-id run-e5f6a7b8-c9d0-1234-ef01-234567890123
+```
+{: pre}
+
+## Discover
+{: #brs-migration-discover-cli}
+
+Commands for Discover resource.
+
+```sh
+ibmcloud brs-migration discover --help
+```
+
+
+### `ibmcloud brs-migration discover create`
+{: #brs-migration-cli-discover-create-command}
+
+Starts a one-shot discovery job that queries {{site.data.keyword.cloud_notm}} infrastructure for compute and storage resources in the specified environment (`classic` or `vpc`). Returns a `job_id` immediately; poll `GET /migrations/{migration_id}/discover/{job_id}` for status and summary counts. Cross-account discovery: provide `credentials_crn` pointing to an {{site.data.keyword.cloud_notm}} Secrets Manager secret that holds the target account ID and API key. The migration service uses Service-to-Service (S2S) trust to retrieve the secret at runtime; the raw key is never stored or returned.
+
+```sh
+ibmcloud brs-migration discover create --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --env classic | vpc --location LOCATION [--vpc-id VPC-ID] [--credentials-crn CREDENTIALS-CRN] [--compute (COMPUTE | @COMPUTE-FILE) | --compute-types virtual_server,bare_metal] [--storage (STORAGE | @STORAGE-FILE) | --storage-types block,file,san,local] [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-discover-create-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--env` (string)
+:   Infrastructure environment to discover. Required.
+
+    Allowable values are: `classic`, `vpc`.
+
+`--location` (string)
+:   Location to discover. For `env=classic`: a Classic Infrastructure datacenter code (for example, `dal10` or `wdc07`). For `env=vpc`: a VPC availability zone (for example, `us-south-1` or `eu-de-2`). Required.
+
+    The maximum length is `32` characters. The minimum length is `3` characters. The value must match regular expression `/^[a-z][a-z0-9-]+[0-9]$/`.
+
+`--vpc-id` (string)
+:   VPC resource ID scoping discovery to a specific VPC. Required when `env=vpc`; must not be provided when `env=classic`.
+
+    The maximum length is `128` characters. The minimum length is `1` character. The value must match regular expression `/^r[0-9]+-[0-9a-zA-Z-]+$/`.
+
+`--credentials-crn` (string)
+:   CRN of an IBM Secrets Manager secret holding the source account ID and API key. Retrieved at runtime via S2S trust. Required for cross-account discovery.
+
+    The maximum length is `1024` characters. The minimum length is `1` character. The value must match regular expression `/^crn:.+$/`.
+
+`--compute` ([`DiscoverJobPrototypeCompute`](#cli-discover-job-prototype-compute-example-schema))
+:   Compute type filter for a discovery job. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example, `--compute=@path/to/file.json`.
+
+`--storage` ([`DiscoverJobPrototypeStorage`](#cli-discover-job-prototype-storage-example-schema))
+:   Storage type filter for a discovery job. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example, `--storage=@path/to/file.json`.
+
+`--compute-types` ([]string)
+:   Compute types to include. Omit to include all types. This option provides a value for a sub-field of the JSON option 'compute'. It is mutually exclusive with that option.
+
+    Allowable list items are: `virtual_server`, `bare_metal`. The maximum length is `1000` items. The minimum length is `0` items.
+
+`--storage-types` ([]string)
+:   Storage types to include. Omit to include all types. This option provides a value for a sub-field of the JSON option 'storage'. It is mutually exclusive with that option.
+
+    Allowable list items are: `block`, `file`, `san`, `local`. The maximum length is `1000` items. The minimum length is `0` items.
+
+#### Examples
+{: #brs-migration-discover-create-examples}
+
+```sh
+ibmcloud brs-migration discover create \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --env classic \
+    --location us-south-1 \
+    --vpc-id r134-abcdef01-2345-6789-abcd-ef0123456789 \
+    --credentials-crn crn:v1:bluemix:public:secrets-manager:us-south:a/123456789:abcdef01-2345-6789-abcd-ef0123456789:secret:a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
+    --compute '{"types": ["virtual_server","bare_metal"]}' \
+    --storage '{"types": ["block","file","san","local"]}'
+```
+{: pre}
+
+Alternatively, granular options are available for the sub-fields of JSON string options:
+```sh
+ibmcloud brs-migration discover create \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --env classic \
+    --location us-south-1 \
+    --vpc-id r134-abcdef01-2345-6789-abcd-ef0123456789 \
+    --credentials-crn crn:v1:bluemix:public:secrets-manager:us-south:a/123456789:abcdef01-2345-6789-abcd-ef0123456789:secret:a1b2c3d4-e5f6-7890-abcd-ef1234567890 \
+    --compute-types virtual_server,bare_metal \
+    --storage-types block,file,san,local
+```
+{: pre}
+
+### `ibmcloud brs-migration discover list`
+{: #brs-migration-cli-discover-list-command}
+
+Returns all discovery jobs for this migration, ordered by `createdAt` descending.
+
+If the `--all-pages` option is not set, the command retrieves only a single page of the collection.
+{: note}
+
+```sh
+ibmcloud brs-migration discover list --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID [--limit LIMIT] [--start START | --all-pages] [--env classic | vpc] [--state pending | running | completed | failed | canceled] [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-discover-list-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--limit` (int64)
+:   Maximum number of resources to return per page (1–100).
+
+    The default value is `50`. The maximum value is `100`. The minimum value is `1`.
+
+`--start` (string)
+:   Pagination cursor — the value of `next` from the previous response.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^.+$/`.
+
+`--env` (string)
+:   Filter discovery jobs by infrastructure environment.
+
+    Allowable values are: `classic`, `vpc`.
+
+`--state` (string)
+:   Filter discovery jobs by current state.
+
+    Allowable values are: `pending`, `running`, `completed`, `failed`, `canceled`.
+
+`--all-pages` (bool)
+:   Invoke multiple requests to display all pages of the collection for discover-list.
+
+#### Example
+{: #brs-migration-discover-list-examples}
+
+```sh
+ibmcloud brs-migration discover list \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --limit 10 \
+    --start exampleString \
+    --env classic \
+    --state pending
+```
+{: pre}
+
+### `ibmcloud brs-migration discover get`
+{: #brs-migration-cli-discover-get-command}
+
+Returns the current state and summary counts of a discovery job.
+
+```sh
+ibmcloud brs-migration discover get --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --job-id JOB-ID [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-discover-get-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--job-id` (string)
+:   The unique ID of the discovery job (job-{uuid4} format). Required.
+
+    The maximum length is `100` characters. The minimum length is `1` character. The value must match regular expression `/^job-[0-9a-f-]{36}$/`.
+
+#### Example
+{: #brs-migration-discover-get-examples}
+
+```sh
+ibmcloud brs-migration discover get \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --job-id job-12345678-abcd-ef01-2345-678901234567
+```
+{: pre}
+
+### `ibmcloud brs-migration discover cancel`
+{: #brs-migration-cli-discover-cancel-command}
+
+Cancels a pending or running discovery job. Already-registered hosts are not affected. Returns 409 if the job is already in a terminal state (`completed`, `failed`, or `canceled`).
+
+```sh
+ibmcloud brs-migration discover cancel --brs-instance BRS-INSTANCE --migration-id MIGRATION-ID --job-id JOB-ID [-j, --jmes-query JMES-QUERY] [--output OUTPUT] [-q, --quiet]
+```
+
+
+#### Command options
+{: #brs-migration-discover-cancel-cli-options}
+
+`--brs-instance` (string)
+:   The {{site.data.keyword.baas_full_notm}} service instance identifier — either a bare UUID (instance ID) or a full {{site.data.keyword.baas_full_notm}} service instance CRN (percent-encoded when supplied in a URL, since CRNs contain colons and forward-slashes). Required.
+
+    The maximum length is `512` characters. The minimum length is `1` character. The value must match regular expression `/^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|crn:v1:bluemix:public:backup-recovery:[a-z0-9-]+:a\/[a-zA-Z0-9]+:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}::)$/`.
+
+`--migration-id` (string)
+:   The migration project ID (uuid4 format). Required.
+
+    Length must be `36` characters. The value must match regular expression `/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/`.
+
+`--job-id` (string)
+:   The unique ID of the discovery job (job-{uuid4} format). Required.
+
+    The maximum length is `100` characters. The minimum length is `1` character. The value must match regular expression `/^job-[0-9a-f-]{36}$/`.
+
+#### Example
+{: #brs-migration-discover-cancel-examples}
+
+```sh
+ibmcloud brs-migration discover cancel \
+    --brs-instance 00000000-0000-4000-8000-000000000001 \
+    --migration-id a1b2c3d4-e5f6-7890-abcd-ef12345678ab \
+    --job-id job-12345678-abcd-ef01-2345-678901234567
+```
+{: pre}
+
+## Schema examples
+{: #brs-migration-schema-examples}
+
+The following schema examples represent the data that you need to specify for a command option. These examples model the data structure and include placeholder values for the expected value type. When you run a command, replace these values with the values that apply to your environment as appropriate.
+
+### BackupPolicy
+{: #cli-backup-policy-example-schema}
+
+The following example shows the format of the BackupPolicy object.
+
+```json
+
+{
+  "regular" : {
+    "incremental" : {
+      "schedule" : {
+        "unit" : "days",
+        "minute_schedule" : {
+          "frequency" : 1
+        },
+        "hour_schedule" : {
+          "frequency" : 1
+        },
+        "day_schedule" : {
+          "frequency" : 1
+        },
+        "week_schedule" : {
+          "day_of_week" : [ "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday" ]
+        },
+        "month_schedule" : {
+          "day_of_week" : [ "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday" ],
+          "week_of_month" : "first",
+          "day_of_month" : 1
+        },
+        "year_schedule" : {
+          "day_of_year" : "first"
+        }
+      }
+    },
+    "full" : {
+      "schedule" : {
+        "unit" : "weeks",
+        "day_schedule" : {
+          "frequency" : 1
+        },
+        "week_schedule" : {
+          "day_of_week" : [ "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday" ]
+        },
+        "month_schedule" : {
+          "day_of_week" : [ "sunday", "monday", "tuesday", "wednesday", "thursday", "friday", "saturday" ],
+          "week_of_month" : "first",
+          "day_of_month" : 1
+        },
+        "year_schedule" : {
+          "day_of_year" : "first"
+        }
+      }
+    },
+    "retention" : {
+      "unit" : "days",
+      "duration" : 30
+    }
+  },
+  "log" : {
+    "schedule" : {
+      "unit" : "minutes",
+      "minute_schedule" : {
+        "frequency" : 1
+      },
+      "hour_schedule" : {
+        "frequency" : 1
+      }
+    }
+  }
+}
+```
+{: codeblock}
+
+### BackupPolicyLog
+{: #cli-backup-policy-log-example-schema}
+
+The following example shows the format of the BackupPolicyLog object.
+
+```json
+
+{
+  "frequency" : 1
+}
+```
+{: codeblock}
+
+### BlackoutWindow[]
+{: #cli-blackout-window-example-schema}
+
+The following example shows the format of the BlackoutWindow[] object.
+
+```json
+
+[ {
+  "day" : "sunday",
+  "start_time" : {
+    "hour" : 0,
+    "minute" : 0,
+    "timezone" : "America/New_York"
+  },
+  "end_time" : {
+    "hour" : 0,
+    "minute" : 0,
+    "timezone" : "America/New_York"
+  }
+} ]
+```
+{: codeblock}
+
+### DataSpec[]
+{: #cli-data-spec-example-schema}
+
+The following example shows the format of the DataSpec[] object.
+
+```json
+
+[ {
+  "data_format" : "raw",
+  "source" : {
+    "volume_id" : "vol-b1c2d3e4-f5a6-7890-bcde-f01234567890",
+    "type" : "ext4",
+    "path" : "/mnt/data"
+  },
+  "destination" : {
+    "volume_id" : "vol-b1c2d3e4-f5a6-7890-bcde-f01234567890",
+    "type" : "ext4",
+    "path" : "/mnt/data"
+  }
+} ]
+```
+{: codeblock}
+
+### DiscoverJobPrototypeCompute
+{: #cli-discover-job-prototype-compute-example-schema}
+
+The following example shows the format of the DiscoverJobPrototypeCompute object.
+
+```json
+
+{
+  "types" : [ "virtual_server", "bare_metal" ]
+}
+```
+{: codeblock}
+
+### DiscoverJobPrototypeStorage
+{: #cli-discover-job-prototype-storage-example-schema}
+
+The following example shows the format of the DiscoverJobPrototypeStorage object.
+
+```json
+
+{
+  "types" : [ "block", "file", "san", "local" ]
+}
+```
+{: codeblock}
+
+### ExtendedRetentionPolicy[]
+{: #cli-extended-retention-policy-example-schema}
+
+The following example shows the format of the ExtendedRetentionPolicy[] object.
+
+```json
+
+[ {
+  "schedule" : {
+    "unit" : "runs",
+    "frequency" : 1
+  },
+  "retention" : {
+    "unit" : "days",
+    "duration" : 1
+  },
+  "run_type" : "regular"
+} ]
+```
+{: codeblock}
+
+### HostAttachment[]
+{: #cli-host-attachment-example-schema}
+
+The following example shows the format of the HostAttachment[] object.
+
+```json
+
+[ {
+  "host_id" : "host-a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "mount_path" : "/mnt/data",
+  "type" : "ext4",
+  "block_device" : "/dev/xvdc",
+  "device_id" : "0717-80b3e36e-41f4-40e9-bd56-beae81792a68-679qb"
+} ]
+```
+{: codeblock}
+
+### RegularBackupPolicy
+{: #cli-regular-backup-policy-example-schema}
+
+The following example shows the format of the RegularBackupPolicy object.
+
+```json
+
+{
+  "frequency" : 1
+}
+```
+{: codeblock}
+
+### WorkloadPayloadMappingInput[]
+{: #cli-workload-payload-mapping-input-example-schema}
+
+The following example shows the format of the WorkloadPayloadMappingInput[] object.
+
+```json
+
+[ {
+  "source_host_id" : "host-a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+  "destination_host_id" : "host-b2c3d4e5-f6a7-8901-bcde-f01234567890",
+  "data_specs" : [ {
+    "data_format" : "raw",
+    "source" : {
+      "volume_id" : "vol-b1c2d3e4-f5a6-7890-bcde-f01234567890",
+      "type" : "ext4",
+      "path" : "/mnt/data"
+    },
+    "destination" : {
+      "volume_id" : "vol-b1c2d3e4-f5a6-7890-bcde-f01234567890",
+      "type" : "ext4",
+      "path" : "/mnt/data"
+    }
+  } ]
+} ]
+```
+{: codeblock}
+
+### WorkloadScheduleRetryOptions
+{: #cli-workload-schedule-retry-options-example-schema}
+
+The following example shows the format of the WorkloadScheduleRetryOptions object.
+
+```json
+
+{
+  "retries" : 0,
+  "retry_interval_mins" : 1
+}
+```
+{: codeblock}
 
 ## End-to-end example: Kubernetes backup and recovery
 {: #backup-recovery-k8s-end-to-end-example}
