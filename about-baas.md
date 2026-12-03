@@ -2,7 +2,7 @@
 
 copyright:
   years: 2024
-lastupdated: "2026-08-19"
+lastupdated: "2026-12-03"
 
 keywords: about, backup and recovery
 
@@ -51,7 +51,6 @@ The [{{site.data.keyword.cloud_notm}} console](https://cloud.ibm.com/){: externa
 {: #security-features}
 - **Encryption**: Automatic encryption at rest and in transit
 - **Bring Your Own Key (BYOK)**: Integration with IBM Key Protect
-- **Keep Your Own Key (KYOK)**: Integration with IBM Hyper Protect Crypto Services
 - **DataLock**: Immutable backups that cannot be deleted or modified for compliance
 - **Access control**: Role-based permissions through IBM Cloud IAM
 

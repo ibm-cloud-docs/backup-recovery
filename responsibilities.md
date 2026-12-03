@@ -2,7 +2,7 @@
 
 copyright:
   years: 2024
-lastupdated: "2025-12-12"
+lastupdated: "2026-12-03"
 
 subcollection: backup-recovery
 
@@ -57,7 +57,7 @@ Review the following sections for the specific responsibilities for you and for 
 
 | Task | {{site.data.keyword.IBM_notm}} Responsibilities | Your Responsibilities |
 |----------|-----------------------|--------|
-|Encryption|{{site.data.keyword.baas_full}} is responsible for the encryption of all data at rest and in transit.|The Client is responsible for choosing and managing appropriate additional security features. If using Key Protect or HPCS, the client is responsible for managing Key Protect or HPCS authorizations and keys.|
+|Encryption|{{site.data.keyword.baas_full}} is responsible for the encryption of all data at rest and in transit.|The Client is responsible for choosing and managing appropriate additional security features. If using Key Protect, the client is responsible for managing Key Protect authorizations and keys.|
 {: row-headers}
 {: caption="Table 4. Responsibilities for security and regulation compliance" caption-side="bottom"}
 
