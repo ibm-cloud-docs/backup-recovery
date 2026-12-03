@@ -2,7 +2,7 @@
 
 copyright:
   years: 2025, 2026
-lastupdated: "2026-11-03"
+lastupdated: "2026-12-01"
 
 keywords: data source connector, iks, roks, cluster, protection
 
@@ -110,10 +110,22 @@ When creating a new protection group, you find these under the collapsible **Add
 | **BCO (Backup Completion Objective)** | <ul><li>**Full**: Default 1 day.</li><li>**Incremental**: Default 12 hours.</li></ul> <br> _Backup Completion Objective (BCO) will be met if Full Backups complete within 1 day and Incremental Backups complete within 12 hours._ |
 | **Description** | Enter a brief description for the Protection Group. |
 | **Include or Exclude Labels** | Toggle **Persistent Volume Claim (PVC) Inclusion/Exclusion** to filter PVCs by labels.  <br> <ul><li>**Logical Rule**: Select "Match Any of the following labels" or "Match All of the following labels".</li><li>Select **Include** or **Exclude** radio button.</li><li>Enter the **key** and **value** for the existing resource label.</li><li>Click **+ Add**.</li></ul> |
+| **Cluster scoped resources** | Toggle to back up cluster-scoped resources, including Custom Resource Definitions (CRDs). Turn on this setting to protect workloads that rely on CRDs, for example, CloudNativePG (`clusters.postgresql.cnpg.io`). See [Protect workloads that use CRDs](#protect-crd-workloads). |
 | **Snapshot Timeout** | Snapshot Timeout specifies the maximum time (in seconds) to wait for each PVC snapshot to reach the Ready state when CSI Snapshot is enabled. This setting is configured per protection job and applies to all subsequent runs. You can set a timeout value between 60 seconds and 43200 seconds. <br> <ol><li>Make sure that **Leverage CSI snapshot** is enabled.</li><li>Scroll down to locate the **Snapshot Timeout** field.</li><li>Enter the desired timeout value (in seconds) within the supported range (60-43200 seconds).</li><li>Click **Save** to apply the changes.</li></ol>|
 {: caption="Additional settings" caption-side="bottom"}
 
 
+
+#### Protect workloads that use CRDs
+{: #protect-crd-workloads}
+
+Operators such as CloudNativePG, and the custom resources that they manage, depend on Custom Resource Definitions (CRDs). CRDs are cluster-scoped resources, so they are included in a backup only when cluster-scoped resources are enabled. To back up and recover these workloads:
+
+1. In the protection group, turn on **Cluster scoped resources** so that the CRDs are backed up as cluster-scoped resources.
+2. When you recover, turn on **Recover cluster scoped resources** and select the snapshot that contains the cluster resources. For more information, see [Recover namespaces](/docs/backup-recovery?topic=backup-recovery-recovering-restoring-backup).
+
+If you do not recover cluster-scoped resources, the required CRDs must already exist on the target cluster before you start the recovery.
+{: important}
 
 ### 3. Auto Protect
 {: #auto-protect}

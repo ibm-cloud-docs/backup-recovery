@@ -2,7 +2,7 @@
 
 copyright:
   years: 2025, 2026
-lastupdated: "2026-11-03"
+lastupdated: "2026-12-01"
 
 keywords: data source connector, iks, roks, cluster, recover
 
@@ -90,13 +90,13 @@ This PVC overwrite behavior applies when recovering to a namespace that already 
 12. Configure the **Recovery Options** as needed. For information on filtering specific resource types (such as LoadBalancer Services) from the restore, see [Excluding resources during namespace restore](/docs/backup-recovery?topic=backup-recovery-restore-resource-filter).
     *   **Rename**: Add a **Prefix** or **Suffix** to the names of recovered namespaces. By default, the prefix `copy-` is added to the original namespace name.
     *   **Task Name**: View or customize the name of this recovery task.
-    *   **Skip cluster compatibility check**: Toggle to enable or disable skipping the compatibility check for the target cluster. Compatibility is determined based on the availability of Custom Resource Definitions (CRDs) in the target cluster. If the target cluster does not have the required CRDs, the recovery might fail or produce incomplete results.
+    *   **Skip cluster compatibility check**: Toggle to enable or disable skipping the compatibility check for the target cluster. Compatibility is determined based on the availability of Custom Resource Definitions (CRDs) in the target cluster. If the target cluster does not have the required CRDs, the recovery might fail or produce incomplete results. CRDs are cluster-scoped resources. To recover them along with the namespace, turn on **Recover cluster scoped resources** under **Cluster Resources**. Otherwise, the CRDs must already exist on the target cluster.
     *   **Include or Exclude Labels**: Filter **Persistent Volume Claim (PVC)** based on labels.
         *   **Logical Rule**: Select **Match Any of the following labels** or **Match All of the following labels**.
         *   Choose to **Include** or **Exclude** matched labels.
         *   Enter the label **key** and **value**, then click **+ Add**.
     *   **Cluster Resources**: Control, which cluster-scoped Kubernetes resource types are recovered alongside namespace resources.
-        *   Toggle **Include Cluster Level Resources** to recover cluster-scoped resources. Recovering cluster resources can create conflicts if matching resources already exist in the target cluster — proceed with caution.
+        *   Toggle **Recover cluster scoped resources** to recover cluster-scoped resources, including CRDs. Turn on this option to recover workloads that depend on CRDs, such as CloudNativePG, when the CRDs do not exist on the target cluster. The selected snapshot must have been taken by a protection group that has **Cluster scoped resources** turned on. For more information, see [Protect workloads that use CRDs](/docs/backup-recovery?topic=backup-recovery-protecting-namespace-iks-roks#protect-crd-workloads). Recovering cluster resources can create conflicts if matching resources already exist in the target cluster — proceed with caution.
         *   Select the **Snapshot with Cluster Resource** from the dropdown if multiple are available.
         *   For granular control over which cluster-scoped resource types to include or exclude, use the recovery API. Set `recoverClusterScopedResources` under `recoverNamespaceParams.kubernetesTargetParams` with either `includedClusterScopedResources` or `excludedClusterScopedResources` (mutually exclusive). Before specifying resource types, call `POST /data-protect/snapshots/{snapshotId}/meta-info` to retrieve the exact `backedUpResources` list for the snapshot, then pass the entries from that response without modification.
 

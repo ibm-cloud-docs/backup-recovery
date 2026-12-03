@@ -2,7 +2,7 @@
 
 copyright:
   years: 2025, 2026
-lastupdated: "2026-11-03"
+lastupdated: "2026-12-01"
 
 keywords: data source connector, iks, roks, cluster
 
@@ -91,6 +91,15 @@ You can back up and restore data on:
 
 Clusters must be compatible, especially in terms of storage and network configuration.
 {: note}
+
+## Custom resource definitions (CRDs) and operators
+{: #data-source-connector-iks-roks-crds}
+
+Custom Resource Definitions (CRDs) are cluster-scoped resources. {{site.data.keyword.baas_full_notm}} backs up and recovers CRDs as cluster-scoped resources, so workloads that depend on CRDs, such as CloudNativePG, require the cluster-scoped resources setting to be turned on.
+
+* **Backup**: Custom resources are backed up with the namespace that contains them. The CRDs that define them are backed up only when you turn on **Cluster scoped resources** in the protection group. For more information, see [Protecting a namespace or cluster](/docs/backup-recovery?topic=backup-recovery-protecting-namespace-iks-roks#protect-crd-workloads).
+* **Recovery to a different cluster**: To recover the CRDs along with the namespace, turn on **Recover cluster scoped resources** in the recovery options. If you do not recover cluster-scoped resources, the required CRDs must already exist on the target cluster. Otherwise, the recovery fails with an error such as `Resource clusters.postgresql.cnpg.io not found on the target cluster.` For more information, see [Troubleshooting](/docs/backup-recovery?topic=backup-recovery-data-source-connector-iks-roks-troubleshooting#recovery-missing-crd).
+{: important}
 
 ## Kubernetes and OpenShift Architecture Overview
 {: #data-source-connector-iks-roks-architecture}
