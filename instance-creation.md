@@ -2,7 +2,7 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-08-19"
+lastupdated: "2026-12-03"
 
 keywords: IBM cloud backup and recovery, instance creation, provisioning, service instance
 
@@ -46,7 +46,7 @@ You need the following to create a {{site.data.keyword.baas_full_notm}} instance
 
 6. Review the encryption settings.
    
-   By default, your instance is automatically encrypted. Optionally, you can bring your own key by supplying the key CRN from IBM Key Protect or Hyper Protect Crypto Services.
+   By default, your instance is automatically encrypted. Optionally, you can bring your own key by supplying the key CRN from IBM Key Protect.
    {: note}
 
 7. Click **Create**.
