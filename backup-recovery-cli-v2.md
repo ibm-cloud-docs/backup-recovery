@@ -39,14 +39,15 @@ The {{site.data.keyword.baas_full_notm}} plug-in extends the {{site.data.keyword
 
 The plug-in is compatible with Linux (x86_64 and arm64), Windows® (x64), and macOS® (amd64 and arm64) platforms that run on 64-bit processors.
 
-## Install the plug-in by using the plug-in install command.
+### Install the plug-in by using the plug-in install command
 {: #backup-recovery-install-plug-in}
 
  ```sh
 ibmcloud plugin install backup-recovery
  ```
 
-## Enable tracing in the command line interface
+### Enable tracing in the command line interface
+{: #backup-recovery-enable-tracing}
 
 Tracing can be enabled by setting `IBMCLOUD_TRACE` environment variable to `true` (case ignored). When trace is enabled, more debugging information is printed to the terminal.
 
@@ -1248,7 +1249,7 @@ ibmcloud backup-recovery protection-policy list \
     --types Regular,Internal \
     --exclude-linked-policies=true \
     --include-replicated-policies=true \
-    --include-stats=true
+    --include-stats=true \
     --vault-ids 26,27
 ```
 {: pre}
@@ -3586,7 +3587,7 @@ ibmcloud backup-recovery agent-download \
 {: pre}
 
 ## Data source connector commands
-{: #backup-recovery-data-source-connector-cli}
+{: #backup-recovery-data-source-connector-commands-cli}
 
 ### `ibmcloud backup-recovery connector-metadata-get`
 {: #backup-recovery-cli-connector-metadata-get-command}
@@ -3692,7 +3693,7 @@ ibmcloud backup-recovery object-snapshots-list \
 {: pre}
 
 ## Recovery commands
-{: #backup-recovery-recovery-cli}
+{: #backup-recovery-recovery-commands-cli}
 
 ### `ibmcloud backup-recovery download-recovery-create`
 {: #backup-recovery-cli-download-recovery-create-command}
@@ -4818,7 +4819,7 @@ ibmcloud backup-recovery provider-instances [--instance-ids INSTANCE-IDS] [--reg
 ```
 
 
-#### Command options
+### Command options
 {: #backup-recovery-provider-instances-cli-options}
 
 `--instance-ids` ([]string)
@@ -4830,7 +4831,7 @@ ibmcloud backup-recovery provider-instances [--instance-ids INSTANCE-IDS] [--reg
 `--include-service-instance-status` (bool)
 :   Bool flag to check whether to include other details like cluster details and software version along with status for the service instances. The default value is false.
 
-#### Example
+### Example
 {: #backup-recovery-provider-instances-examples}
 
 ```sh
@@ -5230,6 +5231,7 @@ ibmcloud backup-recovery connector-agent register \
 {: pre}
 
 
+
 ### `ibmcloud backup-recovery access-token-generate --help`
 {: #backup-recovery-cli-access-generate-help-command}
 
@@ -5281,6 +5283,7 @@ ibmcloud backup-recovery access-token-generate \
     --username exampleString
 ```
 {: pre}
+
 
 
 ## {{site.data.keyword.cloud_notm}} Backup and Recovery Migration CLI
@@ -8140,7 +8143,7 @@ Registration deleted successfully
 ```sh
 ibmcloud backup-recovery data-source-connection delete \
   --connection-id "4521789036542187520" \
-  --xibm-tenant-id "<your_tenant_id>"
+  --xibm-tenant-id "<your_tenant_id>" \
   --force
 ```
 {: pre}
