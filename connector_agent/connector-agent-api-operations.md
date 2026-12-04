@@ -2,7 +2,7 @@
 
 copyright:
   years: 2026
-lastupdated: "2026-06-26"
+lastupdated: "2026-12-04"
 
 keywords: connector agent, api, registration, configuration, backup recovery
 
@@ -15,7 +15,7 @@ subcollection: cloud-object-storage
 # {{site.data.keyword.baas_full_notm}} Connector Agent API operations
 {: #connector-agent-operations}
 
-The connector agent capabilities of {{site.data.keyword.baas_full}} are available via a RESTful API. Operations and methods for listing connector agents, retrieving configuration details, and registering connector agents are documented here.
+The connector agent capabilities of {{site.data.keyword.baas_full}} are available via a RESTful API. Operations and methods for listing connector agents, retrieving configuration details, registering connector agents, and unregistering connector agents are documented here.
 {: shortdesc}
 
 It uses {{site.data.keyword.iamlong}} for authentication and authorization. For more information about endpoints and authentication, see [Endpoints and storage locations](/docs/cloud-object-storage?topic=cloud-object-storage-endpoints#endpoints).
@@ -162,7 +162,7 @@ Host: <BACKUP_RECOVERY_URL>
 
 ```json
 {
-  "registrationToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"
+  "registrationToken": "<registration-token>"
 }
 ```
 {: codeblock}
@@ -210,7 +210,7 @@ Host: <BACKUP_RECOVERY_URL>
 Content-Type: application/json
 
 {
-  "registrationToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c",
+  "registrationToken": "<registration-token>",
   "connectionName": "production-agent-01",
   "joinExistingConnection": false
 }
