@@ -2,7 +2,7 @@
 
 copyright:
   years: 2026
-lastupdated: "2026-12-01"
+lastupdated: "2026-12-07"
 
 keywords: connector agent, backup agent, direct connection, agent registration, backup and recovery
 
@@ -26,7 +26,7 @@ completion-time: 45m
 In this tutorial, you learn how to set up and register a Connector Agent on {{site.data.keyword.baas_full}}. The Connector Agent enables direct connectivity between your data sources and the backup cluster, providing an alternative to the Data Source Connector for certain workloads.
 {: shortdesc}
 
-The Connector Agent is a lightweight software component that runs on your source host and establishes a direct connection to the {{site.data.keyword.baas_full_notm}} cluster. This architecture is useful for Oracle RAC environments, SAP HANA, Db2, and other scenarios where direct agent-to-cluster communication is preferred.
+The Connector Agent is a lightweight software component that runs on your source host and establishes a direct connection to the {{site.data.keyword.baas_full_notm}} cluster. The Connector Agent currently supports Oracle, SAP HANA, MS SQL, DB2 and Physical sources only.
 
 
 
