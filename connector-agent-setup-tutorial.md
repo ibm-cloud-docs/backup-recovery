@@ -2,7 +2,7 @@
 
 copyright:
   years: 2026
-lastupdated: "2026-12-07"
+lastupdated: "2026-12-09"
 
 keywords: connector agent, backup agent, direct connection, agent registration, backup and recovery
 
@@ -26,7 +26,7 @@ completion-time: 45m
 In this tutorial, you learn how to set up and register a Connector Agent on {{site.data.keyword.baas_full}}. The Connector Agent enables direct connectivity between your data sources and the backup cluster, providing an alternative to the Data Source Connector for certain workloads.
 {: shortdesc}
 
-The Connector Agent is a lightweight software component that runs on your source host and establishes a direct connection to the {{site.data.keyword.baas_full_notm}} cluster. The Connector Agent currently supports Oracle, SAP HANA, MS SQL, DB2 and Physical sources only.
+The Connector Agent is a lightweight software component that runs on your source host and establishes a direct connection to the {{site.data.keyword.baas_full_notm}} cluster. The Connector Agent currently supports Oracle, SAP HANA, MS SQL, DB2, and Physical sources only.
 
 
 
@@ -37,7 +37,7 @@ The Connector Agent is a lightweight software component that runs on your source
 - Obtain a registration token from the {{site.data.keyword.baas_full_notm}} instance dashboard
 - Claim and register the agent with your {{site.data.keyword.baas_full_notm}} instance
 - Verify successful agent registration
-- Register a data source (Oracle RAC, SAP HANA, Db2, or physical server) by using the Connector Agent
+- Register a data source (Oracle, SAP HANA, Db2, or physical server) by using the Connector Agent
 
 ## Before you begin
 {: #connector-agent-prereqs}
@@ -75,6 +75,8 @@ You can download the connector agent installer from the Backup and Recovery serv
    - For Microsoft SQL server: Select **Microsoft SQL**
    - For Oracle server: Select **Oracle**
    - For physical Windows servers: Select **Physical**
+   - For DB2 server: Select **DB2**
+   - For SAP HANA server: Select **SAP HANA**
 7. Click **Start registration**.
 8. Click **Download connector agent**.
 9. Select your operating system (Windows or Linux) from the dropdown menu.
@@ -259,6 +261,8 @@ Obtain a time-limited registration token (JWT) that is used to claim the agent.
    - For Microsoft SQL server: Select **Microsoft SQL**
    - For Oracle server: Select **Oracle**
    - For physical Windows servers: Select **Physical**
+   - For DB2 server: Select **DB2**
+   - For SAP HANA server: Select **SAP HANA**
 4. Click **Start registration**.
 5. The registration workflow displays the **Registration token** section.
 6. The registration token displays in a text field. This token is a unique identifier that links your connector agent to your Backup and Recovery service  instance.
@@ -306,7 +310,7 @@ Replace `<paste-registration-token>` with the registration token from the previo
 :   Must be unique within the tenant. This name identifies the connection in the {{site.data.keyword.baas_full_notm}} UI.
 
 `joinExistingConnection`
-:   Set to `true` if this agent is joining an already-claimed connection, such as in Oracle RAC clustered agent scenarios. For stand-alone agents, use `false`.
+:   Set to `true` if this agent is joining an already-claimed connection, such as in Oracle clustered agent scenarios. For stand-alone agents, use `false`.
 
 ## Verify agent registration
 {: #connector-agent-verify}
