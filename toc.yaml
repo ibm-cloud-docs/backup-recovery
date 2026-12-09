@@ -237,8 +237,14 @@ toc:
           topics:
           - baas-overview-sdks.md
           - getting-started-sdks.md
-          - go.md
-          - backup-recovery-using-terraform.md
+          - topicgroup:
+              label: Using GO SDK
+              topics:
+              - go.md
+          - topicgroup:
+              label: Using Terraform
+              topics:
+              - backup-recovery-using-terraform.md
       - topicgroup:
           label: Use the command line
           topics:
