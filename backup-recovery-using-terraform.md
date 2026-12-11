@@ -2,7 +2,7 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-11-04"
+lastupdated: "2026-12-11"
 
 keywords: backup recovery, terraform, guide
 
@@ -288,6 +288,107 @@ resource "ibm_backup_recovery" "backup_recovery_instance" {
 }
 ```
 
+### Register a Db2 data source
+{: #terraform-register-db2-data-source}
+
+To register a Db2 data source, set `environment` to `kDB2` and specify the `db2_params` block. The `host_os_type` argument accepts the following values: `kLinux`, `kWindows`, `kAix`, `kSolaris`, `kSapHana`, `kOther`, `kHPUX`, and `kVOS`.
+
+```sh
+resource "ibm_backup_recovery_source_registration" "db2_source" {
+  x_ibm_tenant_id = "your-tenant-id"
+  environment     = "kDB2"
+  connection_id   = "932952619841170816"
+
+  db2_params {
+    host_os_type = "kLinux"
+  }
+}
+```
+
+### Register an SAP HANA data source
+{: #terraform-register-sap-hana-data-source}
+
+To register an SAP HANA data source, set `environment` to `kSapHana` and specify the `sap_hana_params` block. The `backint_protocol_version` argument is optional. The default value is `1.0`.
+
+```sh
+resource "ibm_backup_recovery_source_registration" "sap_hana_source" {
+  x_ibm_tenant_id = "your-tenant-id"
+  environment     = "kSapHana"
+  connection_id   = "932952619841170816"
+
+  sap_hana_params {
+    source_name              = "hana-cluster-prod"
+    script_dir               = "/usr/sap/scripts"
+    hosts                    = ["10.240.0.10", "10.240.0.11"]
+    backint_protocol_version = "1.0"
+  }
+}
+```
+
+### Delete the connector agent when you delete a data source
+{: #terraform-delete-connector-agent}
+
+When you delete a source registration by running `terraform destroy`, set `delete_connector_agent` to `true`. This setting passes the flag to `DeleteProtectionSourceRegistration`, which automatically deletes (deregisters) the connector agent that is associated with that source.
+
+```sh
+resource "ibm_backup_recovery_source_registration" "source" {
+  x_ibm_tenant_id        = "your-tenant-id"
+  environment            = "kDB2"
+  connection_id          = "932952619841170816"
+  delete_connector_agent = true # Deletes the connector agent when this source is destroyed
+
+  db2_params {
+    host_os_type = "kLinux"
+  }
+}
+```
+
+### Query Db2 and SAP HANA parameters in data sources
+{: #terraform-query-db2-sap-hana}
+
+You can read the `db2_params` and `sap_hana_params` attributes of a source registration by using the following data sources.
+
+#### Read a single source registration
+{: #terraform-query-single-source-registration}
+
+```sh
+data "ibm_backup_recovery_source_registration" "source" {
+  x_ibm_tenant_id = "your-tenant-id"
+  id              = "12345"
+}
+
+# Read Db2 parameters
+output "db2_host_os_type" {
+  value = data.ibm_backup_recovery_source_registration.source.db2_params[0].host_os_type
+}
+
+# Read SAP HANA parameters
+output "sap_hana_hosts" {
+  value = data.ibm_backup_recovery_source_registration.source.sap_hana_params[0].hosts
+}
+```
+
+#### List source registrations
+{: #terraform-query-list-source-registrations}
+
+```sh
+data "ibm_backup_recovery_source_registrations" "all_sources" {
+  x_ibm_tenant_id = "your-tenant-id"
+}
+
+# Access db2_params and sap_hana_params in the list results
+output "sources" {
+  value = [
+    for s in data.ibm_backup_recovery_source_registrations.all_sources.registrations : {
+      id              = s.id
+      db2_params      = s.db2_params
+      sap_hana_params = s.sap_hana_params
+    }
+  ]
+}
+```
+
+add-ca-part2
 
 ## Using Terraform IBM Modules (TIM)
 {: #terraform-ibm-modules}

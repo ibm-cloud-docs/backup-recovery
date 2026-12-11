@@ -525,6 +525,29 @@ ibmcloud backup-recovery connector-agent register \
 {: pre}
 
 
+### `ibmcloud backup-recovery connector-agent unregister`
+{: #backup-recovery-cli-connector-agent-unregister-command}
+
+Unregister this connector agent from the backup instance that it is claimed by. Before you call this command, ensure that the agent is not linked to or in use by any source. The agent makes a best-effort request to remove its server-side record, and then clears its local certificates and claim configuration. If the backend call fails or is unreachable, the local state is still cleared. Unregistering an agent that is not registered also succeeds. The agent then restarts briefly and comes back idle and unclaimed, ready to be registered again with a fresh claim.
+
+```sh
+ibmcloud backup-recovery connector-agent unregister [--force]
+```
+
+#### Command options
+{: #backup-recovery-connector-agent-unregister-cli-options}
+
+`-f`, `--force`
+:   Force the command to execute.
+
+#### Example
+{: #backup-recovery-connector-agent-unregister-examples}
+
+```sh
+ibmcloud backup-recovery connector-agent unregister
+```
+{: pre}
+
 
 ### `ibmcloud backup-recovery access-token-generate --help`
 {: #backup-recovery-cli-access-generate-help-command}

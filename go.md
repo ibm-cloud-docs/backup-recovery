@@ -2,7 +2,7 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-11-04"
+lastupdated: "2026-12-11"
 
 keywords: backup recovery, go, sdk
 
@@ -1316,6 +1316,29 @@ func RegisterConnectorAgent() {
     }
     fmt.Println("Register Connector Agent completed successfully:", res)
 
+}
+```
+{: codeblock}
+
+### Unregister Connector Agent
+{: #go-unregister-connector-agent}
+
+This API requires localhost access (http://localhost:8080). The application must run on the same VSI/container as the connector agent. Build your Go binary for Linux and deploy it to the target environment before execution of UnregisterConnectorAgent method.
+{: note}
+
+```Go
+// UnregisterConnectorAgent unregisters the connector agent from the backup instance it is claimed by.
+// The agent makes a best-effort request to remove its server-side record and then clears
+// its local certificates and claim config. Returns 204 on success with no response body.
+func UnregisterConnectorAgent(client *baas.BackupRecoveryV1) error {
+	options := client.NewUnregisterConnectorAgentOptions()
+	response, err := client.UnregisterConnectorAgent(options)
+	if err != nil {
+		fmt.Printf("UnregisterConnectorAgent failed: %v\n", err)
+		return err
+	}
+	fmt.Printf("UnregisterConnectorAgent succeeded. HTTP status: %d\n", response.StatusCode)
+	return nil
 }
 ```
 {: codeblock}
