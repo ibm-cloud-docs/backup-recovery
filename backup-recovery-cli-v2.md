@@ -2,7 +2,7 @@
 
 copyright:
   years: 2024, 2026
-lastupdated: "2026-12-04"
+lastupdated: "2026-12-11"
 
 keywords: backup recovery, cli, guide
 
@@ -278,820 +278,60 @@ ibmcloud backup-recovery config list
 ```
 {: pre}
 
-## Protection-source
-{: #backup-recovery-protection-source-cli}
+## Agent commands
+{: #backup-recovery-agent-cli}
 
-Commands for ProtectionSource resource.
+### `ibmcloud backup-recovery agent-download`
+{: #backup-recovery-cli-agent-download-command}
 
-```sh
-ibmcloud backup-recovery protection-source --help
-```
-
-
-### `ibmcloud backup-recovery protection-source list`
-{: #backup-recovery-cli-protection-source-list-command}
-
-If no parameters are specified, all Protection Sources that are registered on the {{site.data.keyword.baas_full_notm}} Cluster are returned. In addition, an Object subtree gathered from each Source is returned. For example, the {{site.data.keyword.baas_full_notm}} Cluster interrogates a Source VMware vCenter Server and creates a hierarchical Object subtree that mirrors the Inventory tree on vCenter Server. The contents of the Object tree are returned as a "nodes" hierarchy of "protectionSource"s. Specifying parameters can alter the results that are returned.
+Download agent for different hosts.
 
 ```sh
-ibmcloud backup-recovery protection-source list --xibm-tenant-id XIBM-TENANT-ID [--exclude-office365-types EXCLUDE-OFFICE365-TYPES] [--get-teams-channels=GET-TEAMS-CHANNELS] [--after-cursor-entity-id AFTER-CURSOR-ENTITY-ID] [--before-cursor-entity-id BEFORE-CURSOR-ENTITY-ID] [--node-id NODE-ID] [--page-size PAGE-SIZE] [--has-valid-mailbox=HAS-VALID-MAILBOX] [--has-valid-onedrive=HAS-VALID-ONEDRIVE] [--is-security-group=IS-SECURITY-GROUP] [--id ID] [--num-levels NUM-LEVELS] [--exclude-types EXCLUDE-TYPES] [--exclude-aws-types EXCLUDE-AWS-TYPES] [--exclude-kubernetes-types EXCLUDE-KUBERNETES-TYPES] [--include-datastores=INCLUDE-DATASTORES] [--include-networks=INCLUDE-NETWORKS] [--include-vm-folders=INCLUDE-VM-FOLDERS] [--include-sfdc-fields=INCLUDE-SFDC-FIELDS] [--include-system-v-apps=INCLUDE-SYSTEM-V-APPS] [--environments ENVIRONMENTS] [--environment ENVIRONMENT] [--include-entity-permission-info=INCLUDE-ENTITY-PERMISSION-INFO] [--sids SIDS] [--include-source-credentials=INCLUDE-SOURCE-CREDENTIALS] [--encryption-key ENCRYPTION-KEY] [--include-object-protection-info=INCLUDE-OBJECT-PROTECTION-INFO] [--prune-non-critical-info=PRUNE-NON-CRITICAL-INFO] [--prune-aggregation-info=PRUNE-AGGREGATION-INFO] [--request-initiator-type REQUEST-INITIATOR-TYPE] [--use-cached-data=USE-CACHED-DATA] [--all-under-hierarchy=ALL-UNDER-HIERARCHY]
+ibmcloud backup-recovery agent-download --xibm-tenant-id XIBM-TENANT-ID --platform PLATFORM [--linux-params (LINUX-PARAMS | @LINUX-PARAMS-FILE) | --linux-params-package-type LINUX-PARAMS-PACKAGE-TYPE]
 ```
 
 
 #### Command options
-{: #backup-recovery-protection-source-list-cli-options}
+{: #backup-recovery-agent-download-cli-options}
 
 `--xibm-tenant-id` (string)
 :   Specifies the unique id of the tenant. Required.
 
-`--exclude-office365-types` ([]string)
-:   Specifies the Object types to be filtered out for Office 365 that match the passed in types such as 'kDomain', 'kOutlook', 'kMailbox', etc. For example, set this parameter to 'kMailbox' to exclude Mailbox Objects from being returned.
+`--platform` (string)
+:   Specifies the platform for which the agent needs to be downloaded. Required.
 
-    Allowable list items are: `kDomain`, `kOutlook`, `kMailbox`, `kUsers`, `kUser`, `kGroups`, `kGroup`, `kSites`, `kSite`.
+    Allowable values are: `kWindows`, `kLinux`.
 
-`--get-teams-channels` (bool)
-:   Filter policies by a list of policy ids.
+`--linux-params` (string)
+:   Linux agent parameters. It can also be a path to a JSON file.
 
-`--after-cursor-entity-id` (int64)
-:   Specifies the entity id starting from which the items are to be returned.
+`--linux-params-package-type` (string)
+:   Specifies the type of installer.
 
-`--before-cursor-entity-id` (int64)
-:   Specifies the entity id up to which the items are to be returned.
+    Allowable values are: `kScript`, `kRPM`, `kSuseRPM`, `kDEB`, `kPowerPCRPM`.
 
-`--node-id` (int64)
-:   Specifies the entity id for the Node at any level within the Source entity hierarchy whose children are to be paginated.
-
-`--page-size` (int64)
-:   Specifies the maximum number of entities to be returned within the page.
-
-`--has-valid-mailbox` (bool)
-:   If set to true, users with valid mailbox will be returned.
-
-`--has-valid-onedrive` (bool)
-:   If set to true, users with valid onedrive will be returned.
-
-`--is-security-group` (bool)
-:   If set to true, Groups that are security enabled will be returned.
-
-`--id` (int64)
-:   Return the Object subtree for the passed in Protection Source id.
-
-`--num-levels` (float64)
-:   Specifies the expected number of levels from the root node to be returned in the entity hierarchy response.
-
-`--exclude-types` ([]string)
-:   Filter out the Object types (and their subtrees) that match the passed in types such as 'kVCenter', 'kFolder', 'kDatacenter', 'kComputeResource', 'kResourcePool', 'kDatastore', 'kHostSystem', 'kVirtualMachine', etc. For example, set this parameter to 'kResourcePool' to exclude Resource Pool Objects from being returned.
-
-    Allowable list items are: `kVCenter`, `kFolder`, `kDatacenter`, `kComputeResource`, `kClusterComputeResource`, `kResourcePool`, `kDatastore`, `kHostSystem`, `kVirtualMachine`, `kVirtualApp`, `kStandaloneHost`, `kStoragePod`, `kNetwork`, `kDistributedVirtualPortgroup`, `kTagCategory`, `kTag`.
-
-`--exclude-kubernetes-types` ([]string)
-:   Specifies the Object types to be filtered out for Kubernetes that match the passed in types such as 'kService'. For example, set this parameter to 'kService' to exclude services from being returned.
-
-    Allowable list items are: `kService`.
-
-`--include-datastores` (bool)
-:   Set this parameter to true to also return kDatastore object types that are found in the Source in addition to their Object subtrees. By default, datastores are not returned.
-
-`--include-networks` (bool)
-:   Set this parameter to true to also return kNetwork object types that are found in the Source in addition to their Object subtrees. By default, network objects are not returned.
-
-`--include-vm-folders` (bool)
-:   Set this parameter to true to also return kVMFolder object types that are found in the Source in addition to their Object subtrees. By default, VM folder objects are not returned.
-
-`--include-sfdc-fields` (bool)
-:   Set this parameter to true to also return fields of the object found in the Source in addition to their Object subtrees. By default, Sfdc object fields are not returned.
-
-`--include-system-v-apps` (bool)
-:   Set this parameter to true to also return system VApp object types that are found in the Source in addition to their Object subtrees. By default, VM folder objects are not returned.
-
-`--environments` ([]string)
-:   Return only Protection Sources that match the passed in environment type such as 'kVMware', 'kSQL', 'kView' 'kPhysical', 'kPuppeteer', 'kPure', 'kNetapp', 'kGenericNas', 'kHyperV', 'kAcropolis'. For example, set this parameter to 'kVMware' to only return the Sources (and their Object subtrees) found in the 'kVMware' (VMware vCenter Server) environment.
-
-    Allowable list items are: `kVMware`, `kHyperV`, `kSQL`, `kView`, `kPuppeteer`, `kPhysical`, `kPure`, `kNimble`, `kNetapp`, `kAgent`, `kGenericNas`, `kAcropolis`, `kPhysicalFiles`, `kIsilon`, `kGPFS`, `kKVM`, `kExchange`, `kHyperVVSS`, `kOracle`, `kFlashBlade`, `kO365`, `kO365Outlook`, `kHyperFlex`, `kKubernetes`, `kElastifile`, `kAD`, `kCassandra`, `kMongoDB`, `kCouchbase`, `kHdfs`, `kHBase`, `kUDA`, `kSfdc`.
-
-`--environment` (string)
-:   This field is deprecated. Use environments instead.
-
-`--include-entity-permission-info` (bool)
-:   If specified, then a list of entities with permissions that are assigned to them are returned.
-
-`--sids` ([]string)
-:   Filter the object subtree for the sids given in the list.
-
-`--include-source-credentials` (bool)
-:   If specified, then credential for the registered sources will be included. The credential is first encrypted with internal key and then reencrypted with user supplied 'encryption_key'.
-
-`--encryption-key` (string)
-:   Key to be used to encrypt the source credential. If include_source_credentials is set to true this key must be specified.
-
-`--include-object-protection-info` (bool)
-:   If specified, the object protection of entities(if any) will be returned.
-
-`--prune-non-critical-info` (bool)
-:   Specifies whether to prune noncritical information within entities. In case of VMs, virtual disk information is pruned. In case of Office365, metadata about user entities is pruned. This can be used to limit the size of the response by caller.
-
-`--prune-aggregation-info` (bool)
-:   Specifies whether to prune the aggregation information about the number of entities protected/unprotected.
-
-`--request-initiator-type` (string)
-:   Specifies the type of the request. Possible values are UIUser and UIAuto, which means the request is triggered by the user or is an auto refresh request. Services like magneto use this to determine the priority of the requests, so that it can more intelligently handle overload situations by prioritizing higher priority requests.
-
-`--use-cached-data` (bool)
-:   Specifies whether we can serve the GET request to the read replica cache. Setting this to true helps ensure that the API request is served to the read replica. Setting this to false will serve the request to the master.
-
-`--all-under-hierarchy` (bool)
-:   AllUnderHierarchy specifies whether objects of all the tenants under the hierarchy of the logged in user's organization should be returned.
-
-#### Example
-{: #backup-recovery-protection-source-list-examples}
-
-```sh
-ibmcloud backup-recovery protection-source list \
-    --xibm-tenant-id tenantId \
-    --exclude-office365-types kDomain,kOutlook,kMailbox,kUsers,kUser,kGroups,kGroup,kSites,kSite \
-    --get-teams-channels=true \
-    --after-cursor-entity-id 26 \
-    --before-cursor-entity-id 26 \
-    --node-id 26 \
-    --page-size 26 \
-    --has-valid-mailbox=true \
-    --has-valid-onedrive=true \
-    --is-security-group=true \
-    --id 26 \
-    --num-levels 72.5 \
-    --exclude-types kVCenter,kFolder,kDatacenter,kComputeResource,kClusterComputeResource,kResourcePool,kDatastore,kHostSystem,kVirtualMachine,kVirtualApp,kStandaloneHost,kStoragePod,kNetwork,kDistributedVirtualPortgroup,kTagCategory,kTag \
-    --exclude-kubernetes-types kService \
-    --include-datastores=true \
-    --include-networks=true \
-    --include-vm-folders=true \
-    --include-sfdc-fields=true \
-    --include-system-v-apps=true \
-    --environments kVMware,kHyperV,kSQL,kView,kPuppeteer,kPhysical,kPure,kNimble,kNetapp,kAgent,kGenericNas,kAcropolis,kPhysicalFiles,kIsilon,kGPFS,kKVM,kExchange,kHyperVVSS,kOracle,kFlashBlade,kO365,kO365Outlook,kHyperFlex,kKubernetes,kElastifile,kAD,kCassandra,kMongoDB,kCouchbase,kHdfs,kHBase,kUDA,kSfdc \
-    --environment kPhysical \
-    --include-entity-permission-info=true \
-    --sids sid1 \
-    --include-source-credentials=true \
-    --encryption-key encryptionKey \
-    --include-object-protection-info=true \
-    --prune-non-critical-info=true \
-    --prune-aggregation-info=true \
-    --request-initiator-type requestInitiatorType \
-    --use-cached-data=true \
-    --all-under-hierarchy=true
-```
-{: pre}
-
-### `ibmcloud backup-recovery protection-source registrations-list`
-{: #backup-recovery-cli-protection-source-registrations-list-command}
-
-Get the list of Protection Source registrations.
-
-```sh
-ibmcloud backup-recovery protection-source registrations-list --xibm-tenant-id XIBM-TENANT-ID [--ids IDS] [--include-source-credentials=INCLUDE-SOURCE-CREDENTIALS] [--encryption-key ENCRYPTION-KEY] [--use-cached-data=USE-CACHED-DATA] [--include-external-metadata=INCLUDE-EXTERNAL-METADATA] [--ignore-tenant-migration-in-progress-check=IGNORE-TENANT-MIGRATION-IN-PROGRESS-CHECK]
-```
-
-
-#### Command options
-{: #backup-recovery-protection-source-registrations-list-cli-options}
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`--ids` ([]int64)
-:   Ids specify the list of source registration ids to return. If left empty, every source registration is returned by default.
-
-`--include-source-credentials` (bool)
-:   If true, the encrypted credential for the registered sources will be included. The credential is first encrypted with internal key and then reencrypted with user-supplied encryption key.
-
-`--encryption-key` (string)
-:   Specifies the key to be used to encrypt the source credential. If includeSourceCredentials is set to true this key must be specified.
-
-`--use-cached-data` (bool)
-:   Specifies whether we can serve the GET request from the read replica cache. There is a lag of 15 seconds between the read replica and the primary data source.
-
-`--include-external-metadata` (bool)
-:   If true, the external entity metadata like maintenance mode config for the registered sources will be included.
-
-`--ignore-tenant-migration-in-progress-check` (bool)
-:   If true, the tenant migration check is ignored.
-
-#### Example
-{: #backup-recovery-protection-source-registrations-list-examples}
-
-```sh
-ibmcloud backup-recovery protection-source registrations-list \
-    --xibm-tenant-id tenantId \
-    --ids 38,39 \
-    --include-source-credentials=true \
-    --encryption-key encryptionKey \
-    --use-cached-data=true \
-    --include-external-metadata=true \
-    --ignore-tenant-migration-in-progress-check=true
-```
-{: pre}
-
-### `ibmcloud backup-recovery protection-source registration-info`
-{: #backup-recovery-cli-protection-source-registration-info-command}
-
-Returns the registration and protection information of the registered Protection Sources.
-
-```sh
-ibmcloud backup-recovery protection-source registration-info --xibm-tenant-id XIBM-TENANT-ID [--environments ENVIRONMENTS] [--ids IDS] [--include-entity-permission-info=INCLUDE-ENTITY-PERMISSION-INFO] [--sids SIDS] [--include-source-credentials=INCLUDE-SOURCE-CREDENTIALS] [--encryption-key ENCRYPTION-KEY] [--include-applications-tree-info=INCLUDE-APPLICATIONS-TREE-INFO] [--prune-non-critical-info=PRUNE-NON-CRITICAL-INFO] [--request-initiator-type REQUEST-INITIATOR-TYPE] [--use-cached-data=USE-CACHED-DATA] [--include-external-metadata=INCLUDE-EXTERNAL-METADATA] [--maintenance-status MAINTENANCE-STATUS] [--tenant-ids TENANT-IDS] [--all-under-hierarchy=ALL-UNDER-HIERARCHY]
-```
-
-#### Command options
-{: #backup-recovery-protection-source-registration-info-cli-options}
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`--environments` ([]string)
-:   Return only Protection Sources that match the passed in environment type such as 'kVMware', 'kSQL', 'kView' 'kPhysical', 'kPuppeteer', 'kPure', 'kNetapp', 'kGenericNas', 'kHyperV', 'kAcropolis', or 'kAzure'.
-
-    Allowable list items are: `kVMware`, `kSQL`, `kView`, `kPuppeteer`, `kPhysical`, `kPure`, `kNetapp`, `kGenericNas`, `kHyperV`, `kAcropolis`, `kAzure`, `kPhysicalFiles`, `kIsilon`, `kGPFS`, `kKVM`, `kAWS`, `kExchange`, `kHyperVVSS`, `kOracle`, `kGCP`, `kFlashBlade`, `kAWSNative`, `kVCD`, `kO365`, `kO365Outlook`, `kHyperFlex`, `kGCPNative`, `kKubernetes`, `kCassandra`, `kMongoDB`, `kCouchbase`, `kHdfs`, `kHive`, `kHBase`, `kUDA`, `kAwsS3`.
-
-`--ids` ([]int64)
-:   Return only the registered root nodes whose IDs are given in the list.
-
-`--include-entity-permission-info` (bool)
-:   If specified, then a list of entities with permissions assigned to them are returned.
-
-`--sids` ([]string)
-:   Filter the registered root nodes for the sids given in the list.
-
-`--include-source-credentials` (bool)
-:   If specified, then credential for the registered sources will be included. The credential is first encrypted with internal key and then reencrypted with user supplied 'encryption_key'.
-
-`--encryption-key` (string)
-:   Key to be used to encrypt the source credential. If include_source_credentials is set to true this key must be specified.
-
-`--include-applications-tree-info` (bool)
-:   Specifies whether to return applications tree info or not.
-
-`--prune-non-critical-info` (bool)
-:   Specifies whether to prune non critical info within entities. In case of VMs, virtual disk information will be pruned. In case of Office365, metadata about user entities will be pruned. This can be used to limit the size of the response by caller.
-
-`--request-initiator-type` (string)
-:   Specifies the type of the request. Possible values are UIUser and UIAuto, which means the request is triggered by user or is an auto refresh request. Services like magneto will use this to determine the priority of the requests.
-
-`--use-cached-data` (bool)
-:   Specifies whether we can serve the GET request to the read replica cache. Setting this to true ensures that the API request is served to the read replica. Setting this to false will serve the request to the master.
-
-`--include-external-metadata` (bool)
-:   Specifies if entity external metadata should be included within the response.
-
-`--maintenance-status` (string)
-:   Specifies the maintenance status of a source. 'UnderMaintenance' indicates the source is currently under maintenance. 'ScheduledMaintenance' indicates the source is scheduled for maintenance. 'NotConfigured' indicates maintenance is not configured on the source.
-
-    Allowable values are: `UnderMaintenance`, `ScheduledMaintenance`, `NotConfigured`.
-
-`--tenant-ids` ([]string)
-:   TenantIds contains ids of the tenants for which objects are to be returned.
-
-`--all-under-hierarchy` (bool)
-:   AllUnderHierarchy specifies if objects of all the tenants under the hierarchy of the logged in user's organization should be returned.
-
-#### Example
-{: #backup-recovery-protection-source-registration-info-examples}
-
-```sh
-ibmcloud backup-recovery protection-source registration-info \
-    --xibm-tenant-id tenantId \
-    --environments kVMware,kSQL,kPhysical,kKubernetes \
-    --ids 26,27 \
-    --include-entity-permission-info=true \
-    --sids exampleString,anotherTestString \
-    --include-source-credentials=true \
-    --encryption-key exampleString \
-    --include-applications-tree-info=true \
-    --prune-non-critical-info=true \
-    --request-initiator-type UIUser \
-    --use-cached-data=true \
-    --include-external-metadata=true \
-    --maintenance-status UnderMaintenance \
-    --tenant-ids exampleString,anotherTestString \
-    --all-under-hierarchy=true
-```
-{: pre}
-
-### `ibmcloud backup-recovery protection-source register`
-{: #backup-recovery-cli-protection-source-register-command}
-
-Register a Protection Source.
-
-```sh
-ibmcloud backup-recovery protection-source register --xibm-tenant-id XIBM-TENANT-ID --environment ENVIRONMENT [--name NAME] [--is-internal-encrypted=IS-INTERNAL-ENCRYPTED] [--encryption-key ENCRYPTION-KEY] [--connection-id CONNECTION-ID] [--connections CONNECTIONS] [--connector-group-id CONNECTOR-GROUP-ID] [--advanced-configs ADVANCED-CONFIGS] [--data-source-connection-id DATA-SOURCE-CONNECTION-ID] [--physical-params PHYSICAL-PARAMS | --physical-params-endpoint PHYSICAL-PARAMS-ENDPOINT --physical-params-force-register=PHYSICAL-PARAMS-FORCE-REGISTER --physical-params-host-type PHYSICAL-PARAMS-HOST-TYPE --physical-params-physical-type PHYSICAL-PARAMS-PHYSICAL-TYPE --physical-params-applications PHYSICAL-PARAMS-APPLICATIONS] [--kubernetes-params KUBERNETES-PARAMS | --kubernetes-params-auto-protect-config KUBERNETES-PARAMS-AUTO-PROTECT-CONFIG --kubernetes-params-client-private-key KUBERNETES-PARAMS-CLIENT-PRIVATE-KEY --kubernetes-params-cohesity-dataprotect-plugin-image-location KUBERNETES-PARAMS-COHESITY-DATAPROTECT-PLUGIN-IMAGE-LOCATION --kubernetes-params-data-mover-image-location KUBERNETES-PARAMS-DATA-MOVER-IMAGE-LOCATION --kubernetes-params-datamover-service-type KUBERNETES-PARAMS-DATAMOVER-SERVICE-TYPE --kubernetes-params-default-vlan-params KUBERNETES-PARAMS-DEFAULT-VLAN-PARAMS --kubernetes-params-endpoint KUBERNETES-PARAMS-ENDPOINT --kubernetes-params-init-container-image-location KUBERNETES-PARAMS-INIT-CONTAINER-IMAGE-LOCATION --kubernetes-params-kubernetes-distribution KUBERNETES-PARAMS-KUBERNETES-DISTRIBUTION --kubernetes-params-kubernetes-type KUBERNETES-PARAMS-KUBERNETES-TYPE --kubernetes-params-priority-class-name KUBERNETES-PARAMS-PRIORITY-CLASS-NAME --kubernetes-params-resource-annotations KUBERNETES-PARAMS-RESOURCE-ANNOTATIONS --kubernetes-params-resource-labels KUBERNETES-PARAMS-RESOURCE-LABELS --kubernetes-params-san-fields KUBERNETES-PARAMS-SAN-FIELDS --kubernetes-params-service-annotations KUBERNETES-PARAMS-SERVICE-ANNOTATIONS --kubernetes-params-velero-aws-plugin-image-location KUBERNETES-PARAMS-VELERO-AWS-PLUGIN-IMAGE-LOCATION --kubernetes-params-velero-image-location KUBERNETES-PARAMS-VELERO-IMAGE-LOCATION --kubernetes-params-velero-openshift-plugin-image-location KUBERNETES-PARAMS-VELERO-OPENSHIFT-PLUGIN-IMAGE-LOCATION --kubernetes-params-vlan-info-vec KUBERNETES-PARAMS-VLAN-INFO-VEC]
-```
-
-
-#### Command options
-{: #backup-recovery-protection-source-register-cli-options}
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`--environment` (string)
-:   Specifies the environment type of the Protection Source. Required.
-
-    Allowable values are: `kPhysical`, `kSQL`, `kKubernetes`.
-
-`--name` (string)
-:   A user specified name for this source.
-
-`--is-internal-encrypted` (bool)
-:   Specifies whether credentials are encrypted by an internal key.
-
-`--encryption-key` (string)
-:   Specifies the key that the user has encrypted the credential with.
-
-`--connection-id` (int64)
-:   Specifies the id of the connection from where this source is reachable. This should only be set for a source being registered by a tenant user.
-
-`--connections`
-:   Specifies the list of connections for the source.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--connections=@path/to/file.json`.
-
-`--connector-group-id` (int64)
-:   Specifies the connector group id of connector groups.
-
-`--kubernetes-params` (string)
-:   Specifies the parameters to register a Kubernetes source. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--kubernetes-params=@path/to/file.json`.
-
-`--kubernetes-params-auto-protect-config` (string)
-:   Specifies the parameters to auto protect the source after registration. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-client-private-key` (string)
-:   Specifies the bearer token or private key of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-cohesity-dataprotect-plugin-image-location` (string)
-:   Specifies the custom {{site.data.keyword.baas_full}} Data protect plug-in image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-data-mover-image-location` (string)
-:   Specifies the datamover image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-datamover-service-type` (string)
-:   Specifies the data mover service type of Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-    Allowable values are: `kNodePort`, `kLoadBalancer`, `kClusterIp`, `kHostPort`.
-
-`--kubernetes-params-datamover-hostport-number` (int32)
-:   Specifies the datamover host port number of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-default-vlan-params` (string)
-:   Specifies VLAN params that is associated with the backup/restore operation. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-endpoint` (string)
-:   Specifies the endpoint of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-init-container-image-location` (string)
-:   Specifies the initial container image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-kubernetes-distribution` (string)
-:   Specifies the distribution type of Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-    Allowable values are: `kOpenshift`, `kMainline`, `kVMwareTanzu`, `kRancher`, `kEKS`, `kGKE`, `kAKS`, `kIKS`, `kROKS`.
-
-`--kubernetes-params-kubernetes-type` (string)
-:   Specifies the type of Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-    Allowable values are: `kCluster`, `kNamespace`, `kService`, `kPVC`, `kPersistentVolumeClaim`, `kPersistentVolume`, `kLabel`.
-
-`--kubernetes-params-priority-class-name` (string)
-:   Specifies the priority class name for {{site.data.keyword.baas_full}} resources. This option provides a value for a sub-field of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-resource-annotations` (string)
-:   Specifies resource annotations to be applied on {{site.data.keyword.baas_full}} resources. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-resource-labels` (string)
-:   Specifies a resource label to be applied on {{site.data.keyword.baas_full}} resources. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-san-fields` (string)
-:   Specifies the SAN field for agent certificate. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-service-annotations` (string)
-:   Specifies the service annotation object of the Kubernetes source. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-velero-aws-plugin-image-location` (string)
-:   Specifies the velero AWS plug-in image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-velero-image-location` (string)
-:   Specifies the velero image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-velero-kubevirt-plugin-image-location` (string)
-:   Specifies the velero kubevirt plug-in image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-velero-openshift-plugin-image-location` (string)
-:   Specifies the velero open shift plug-in image for the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-vlan-info-vec` (string)
-:   Specifies VLAN information that is provided during registration. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--advanced-configs`
-:   Specifies the advanced configuration for a protection source.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--advanced-configs=@path/to/file.json`.
-
-`--data-source-connection-id` (string)
-:   Specifies the id of the connection from where this source is reachable. This should only be set for a source being registered by a tenant user. Also, this is the 'string' of connectionId. This property was added to accommodate for ID values that exceed 2^53 - 1, which is the max value for which JS maintains precision.
-
-`--physical-params`
-:   Specifies parameters to register the physical server. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--physical-params=@path/to/file.json`.
-
-`--physical-params-endpoint` (string)
-:   Specifies the endpoint IP address, URL, or hostname of the physical host. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
-
-`--physical-params-force-register` (bool)
-:   The agent running on a physical host fails the registration if it is already registered as part of another cluster. By setting this option to true, the agent can be forced to register with the current cluster. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
-
-`--physical-params-host-type` (string)
-:   Specifies the type of host. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
-
-    Allowable values are: `kLinux`, `kWindows`.
-
-`--physical-params-physical-type` (string)
-:   Specifies the type of physical server. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
-
-    Allowable values are: `kGroup`, `kHost`, `kWindowsCluster`, `kOracleRACCluster`, `kOracleAPCluster`, `kUnixCluster`.
-
-`--physical-params-applications` ([]string)
-:   Specifies the list of applications to be registered with Physical Source. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
-
-    Allowable list items are: `kSQL`, `kOracle`.
+`--output-file` (string)
+:   Filename/path to write the resulting output to.
 
 #### Examples
-{: #backup-recovery-protection-source-register-examples}
+{: #backup-recovery-agent-download-examples}
 
 ```sh
-ibmcloud backup-recovery protection-source register \
+ibmcloud backup-recovery agent-download \
     --xibm-tenant-id tenantId \
-    --environment kPhysical \
-    --name register-protection-source \
-    --is-internal-encrypted=true \
-    --encryption-key encryptionKey \
-    --connection-id 26 \
-    --connections '[{"connectionId": 26, "entityId": 26, "connectorGroupId": 26, "dataSourceConnectionId": "DatasourceConnectionId"}]' \
-    --connector-group-id 26 \
-    --advanced-configs '[{"key": "configKey", "value": "configValue"}]' \
-    --data-source-connection-id DatasourceConnectionId \
-    --kubernetes-params '{"autoProtectConfig": {"errorMessage": "exampleString", "isDefaultAutoProtected": true, "policyId": "exampleString", "protectionGroupId": "exampleString", "storageDomainId": 26}, "clientPrivateKey": "exampleString", "dataMoverImageLocation": "exampleString", "datamoverServiceType": "kNodePort", "defaultVlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}, "endpoint": "exampleString", "initContainerImageLocation": "exampleString", "kubernetesDistribution": "kOpenshift", "kubernetesType": "kCluster", "priorityClassName": "exampleString", "resourceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "resourceLabels": [{"key": "exampleString", "value": "exampleString"}], "sanFields": ["exampleString","anotherTestString"], "serviceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "veleroAwsPluginImageLocation": "exampleString", "veleroImageLocation": "exampleString", "veleroOpenshiftPluginImageLocation": "exampleString", "vlanInfoVec": [{"serviceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "vlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}}]}' \
-    --physical-params '{"endpoint": "xxx.xx.xx.xx", "forceRegister": true, "hostType": "kLinux", "physicalType": "kGroup", "applications": ["kSQL","kOracle"]}'
+    --platform kWindows \
+    --linux-params '{"packageType": "kScript"}' \
+    --output-file tempdir/example-output.txt
 ```
 {: pre}
 
 Alternatively, granular options are available for the subfields of JSON string options:
 ```sh
-ibmcloud backup-recovery protection-source register \
+ibmcloud backup-recovery agent-download \
     --xibm-tenant-id tenantId \
-    --environment kPhysical \
-    --name register-protection-source \
-    --is-internal-encrypted=true \
-    --encryption-key encryptionKey \
-    --connection-id 26 \
-    --connections '[connectionConfig]' \
-    --connector-group-id 26 \
-    --advanced-configs '[keyValuePair]' \
-    --data-source-connection-id DatasourceConnectionId \
-    --physical-params-endpoint exampleString \
-    --physical-params-force-register=true \
-    --physical-params-host-type kLinux \
-    --physical-params-physical-type kGroup \
-    --physical-params-applications kSQL,kOracle
-```
-{: pre}
-
-### `ibmcloud backup-recovery protection-source registration-get`
-{: #backup-recovery-cli-protection-source-registration-get-command}
-
-Get a Protection Source registration.
-
-```sh
-ibmcloud backup-recovery protection-source registration-get --id ID --xibm-tenant-id XIBM-TENANT-ID [--request-initiator-type REQUEST-INITIATOR-TYPE]
-```
-
-
-#### Command options
-{: #backup-recovery-protection-source-registration-get-cli-options}
-
-`--id` (int64)
-:   Specifies the id of the Protection Source registration. Required.
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`--request-initiator-type` (string)
-:   Specifies the type of request from UI, which is used for services like magneto to determine the priority of requests.
-
-    Allowable values are: `UIUser`, `UIAuto`, `Helios`.
-
-#### Example
-{: #backup-recovery-protection-source-registration-get-examples}
-
-```sh
-ibmcloud backup-recovery protection-source registration-get \
-    --id 26 \
-    --xibm-tenant-id tenantId \
-    --request-initiator-type UIUser
-```
-{: pre}
-
-### `ibmcloud backup-recovery protection-source registration-update`
-{: #backup-recovery-cli-protection-source-registration-update-command}
-
-Update Protection Source registration.
-
-```sh
-ibmcloud backup-recovery protection-source registration-update --id ID --xibm-tenant-id XIBM-TENANT-ID --environment ENVIRONMENT [--name NAME] [--is-internal-encrypted=IS-INTERNAL-ENCRYPTED] [--encryption-key ENCRYPTION-KEY] [--connection-id CONNECTION-ID] [--connections CONNECTIONS] [--connector-group-id CONNECTOR-GROUP-ID] [--advanced-configs ADVANCED-CONFIGS] [--data-source-connection-id DATA-SOURCE-CONNECTION-ID] [--last-modified-timestamp-usecs LAST-MODIFIED-TIMESTAMP-USECS] [--physical-params PHYSICAL-PARAMS | --physical-params-endpoint PHYSICAL-PARAMS-ENDPOINT --physical-params-force-register=PHYSICAL-PARAMS-FORCE-REGISTER --physical-params-host-type PHYSICAL-PARAMS-HOST-TYPE --physical-params-physical-type PHYSICAL-PARAMS-PHYSICAL-TYPE --physical-params-applications PHYSICAL-PARAMS-APPLICATIONS] [--kubernetes-params KUBERNETES-PARAMS | --kubernetes-params-auto-protect-config KUBERNETES-PARAMS-AUTO-PROTECT-CONFIG --kubernetes-params-client-private-key KUBERNETES-PARAMS-CLIENT-PRIVATE-KEY --kubernetes-params-cohesity-dataprotect-plugin-image-location KUBERNETES-PARAMS-COHESITY-DATAPROTECT-PLUGIN-IMAGE-LOCATION --kubernetes-params-data-mover-image-location KUBERNETES-PARAMS-DATA-MOVER-IMAGE-LOCATION --kubernetes-params-datamover-service-type KUBERNETES-PARAMS-DATAMOVER-SERVICE-TYPE --kubernetes-params-default-vlan-params KUBERNETES-PARAMS-DEFAULT-VLAN-PARAMS --kubernetes-params-endpoint KUBERNETES-PARAMS-ENDPOINT --kubernetes-params-init-container-image-location KUBERNETES-PARAMS-INIT-CONTAINER-IMAGE-LOCATION --kubernetes-params-kubernetes-distribution KUBERNETES-PARAMS-KUBERNETES-DISTRIBUTION --kubernetes-params-kubernetes-type KUBERNETES-PARAMS-KUBERNETES-TYPE --kubernetes-params-priority-class-name KUBERNETES-PARAMS-PRIORITY-CLASS-NAME --kubernetes-params-resource-annotations KUBERNETES-PARAMS-RESOURCE-ANNOTATIONS --kubernetes-params-resource-labels KUBERNETES-PARAMS-RESOURCE-LABELS --kubernetes-params-san-fields KUBERNETES-PARAMS-SAN-FIELDS --kubernetes-params-service-annotations KUBERNETES-PARAMS-SERVICE-ANNOTATIONS --kubernetes-params-velero-aws-plugin-image-location KUBERNETES-PARAMS-VELERO-AWS-PLUGIN-IMAGE-LOCATION --kubernetes-params-velero-image-location KUBERNETES-PARAMS-VELERO-IMAGE-LOCATION --kubernetes-params-velero-openshift-plugin-image-location KUBERNETES-PARAMS-VELERO-OPENSHIFT-PLUGIN-IMAGE-LOCATION --kubernetes-params-vlan-info-vec KUBERNETES-PARAMS-VLAN-INFO-VEC]
-```
-
-
-#### Command options
-{: #backup-recovery-protection-source-registration-update-cli-options}
-
-`--id` (int64)
-:   Specifies the id of the Protection Source registration. Required.
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`--environment` (string)
-:   Specifies the environment type of the Protection Source. Required.
-
-    Allowable values are: `kPhysical`, `kSQL`, `kKubernetes`.
-
-`--name` (string)
-:   A user specified name for this source.
-
-`--is-internal-encrypted` (bool)
-:   Specifies whether credentials are encrypted by an internal key.
-
-`--encryption-key` (string)
-:   Specifies the key that the user has encrypted the credential with.
-
-`--connection-id` (int64)
-:   Specifies the id of the connection from where this source is reachable. This should only be set for a source being registered by a tenant user.
-
-`--connections`
-:   Specifies the list of connections for the source.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--connections=@path/to/file.json`.
-
-`--connector-group-id` (int64)
-:   Specifies the connector group id of connector groups.
-
-`--kubernetes-params` (string)
-:   Specifies the parameters to register a Kubernetes source. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--kubernetes-params=@path/to/file.json`.
-
-`--kubernetes-params-auto-protect-config` (string)
-:   Specifies the parameters to auto protect the source after registration. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-client-private-key` (string)
-:   Specifies the bearer token or private key of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-cohesity-dataprotect-plugin-image-location` (string)
-:   Specifies the custom {{site.data.keyword.baas_full}} Dataprotect plug-in image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-data-mover-image-location` (string)
-:   Specifies the datamover image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-datamover-service-type` (string)
-:   Specifies the data mover service type of Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-    Allowable values are: `kNodePort`, `kLoadBalancer`, `kClusterIp`, `kHostPort`.
-
-`--kubernetes-params-datamover-hostport-number` (int32)
-:   Specifies the datamover host port number of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-default-vlan-params` (string)
-:   Specifies VLAN params that is associated with the backup/restore operation. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-endpoint` (string)
-:   Specifies the endpoint of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-init-container-image-location` (string)
-:   Specifies the initial container image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-kubernetes-distribution` (string)
-:   Specifies the distribution type of Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-    Allowable values are: `kOpenshift`, `kMainline`, `kVMwareTanzu`, `kRancher`, `kEKS`, `kGKE`, `kAKS`, `kIKS`, `kROKS`.
-
-`--kubernetes-params-kubernetes-type` (string)
-:   Specifies the type of kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-    Allowable values are: `kCluster`, `kNamespace`, `kService`, `kPVC`, `kPersistentVolumeClaim`, `kPersistentVolume`, `kLabel`.
-
-`--kubernetes-params-priority-class-name` (string)
-:   Specifies the priority class name for {{site.data.keyword.baas_full}} resources. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-resource-annotations` (string)
-:   Specifies resource annotations to be applied on {{site.data.keyword.baas_full}} resources. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-resource-labels` (string)
-:   Specifies a resource label to be applied on {{site.data.keyword.baas_full}} resources. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-san-fields` (string)
-:   Specifies the SAN field for agent certificate. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-service-annotations` (string)
-:   Specifies the service annotation object of the Kubernetes source. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-velero-aws-plugin-image-location` (string)
-:   Specifies the velero AWS plug-in image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-velero-image-location` (string)
-:   Specifies the velero image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-velero-kubevirt-plugin-image-location` (string)
-:   Specifies the velero kubevirt plug-in image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-velero-openshift-plugin-image-location` (string)
-:   Specifies the velero open shift plug-in image for the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--kubernetes-params-vlan-info-vec` (string)
-:   Specifies VLAN information that is provided during registration. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
-
-`--advanced-configs`
-:   Specifies the advanced configuration for a protection source.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--advanced-configs=@path/to/file.json`.
-
-`--data-source-connection-id` (string)
-:   Specifies the id of the connection from where this source is reachable. This should only be set for a source being registered by a tenant user. Also, this is the 'string' of connectionId. This property was added to accommodate for ID values that exceed 2^53 - 1, which is the max value for which JS maintains precision.
-
-`--last-modified-timestamp-usecs` (int64)
-:   Specifies the end time of attempt in Unix epoch Timestamp(in microseconds) for an object.
-
-`--physical-params`
-:   Specifies parameters to register the physical server. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--physical-params=@path/to/file.json`.
-
-`--physical-params-endpoint` (string)
-:   Specifies the endpoint IP address, URL, or hostname of the physical host. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
-
-`--physical-params-force-register` (bool)
-:   The agent running on a physical host fails the registration if it is already registered as part of another cluster. By setting this option to true, agent can be forced to register with the current cluster. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
-
-`--physical-params-host-type` (string)
-:   Specifies the type of host. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
-
-    Allowable values are: `kLinux`, `kWindows`.
-
-`--physical-params-physical-type` (string)
-:   Specifies the type of physical server. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
-
-    Allowable values are: `kGroup`, `kHost`, `kWindowsCluster`, `kOracleRACCluster`, `kOracleAPCluster`, `kUnixCluster`.
-
-`--physical-params-applications` ([]string)
-:   Specifies the list of applications to be registered with Physical Source. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
-
-    Allowable list items are: `kSQL`, `kOracle`.
-
-#### Examples
-{: #backup-recovery-protection-source-registration-update-examples}
-
-```sh
-ibmcloud backup-recovery protection-source registration-update \
-    --id 26 \
-    --xibm-tenant-id tenantId \
-    --environment kPhysical \
-    --name update-protection-source \
-    --is-internal-encrypted=true \
-    --encryption-key encryptionKey \
-    --connection-id 26 \
-    --connections '[{"connectionId": 26, "entityId": 26, "connectorGroupId": 26, "dataSourceConnectionId": "DatasourceConnectionId"}]' \
-    --connector-group-id 26 \
-    --advanced-configs '[{"key": "configKey", "value": "configValue"}]' \
-    --data-source-connection-id DatasourceConnectionId \
-    --last-modified-timestamp-usecs 26 \
-    --physical-params '{"endpoint": "xxx.xx.xx.xx", "forceRegister": true, "hostType": "kLinux", "physicalType": "kGroup", "applications": ["kSQL","kOracle"]}' \
-    --kubernetes-params '{"autoProtectConfig": {"errorMessage": "exampleString", "isDefaultAutoProtected": true, "policyId": "exampleString", "protectionGroupId": "exampleString", "storageDomainId": 26}, "clientPrivateKey": "exampleString", "dataMoverImageLocation": "exampleString", "datamoverServiceType": "kNodePort", "defaultVlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}, "endpoint": "exampleString", "initContainerImageLocation": "exampleString", "kubernetesDistribution": "kOpenshift", "kubernetesType": "kCluster", "priorityClassName": "exampleString", "resourceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "resourceLabels": [{"key": "exampleString", "value": "exampleString"}], "sanFields": ["exampleString","anotherTestString"], "serviceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "veleroAwsPluginImageLocation": "exampleString", "veleroImageLocation": "exampleString", "veleroOpenshiftPluginImageLocation": "exampleString", "vlanInfoVec": [{"serviceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "vlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}}]}'
-```
-{: pre}
-
-Alternatively, granular options are available for the subfields of JSON string options:
-```sh
-ibmcloud backup-recovery protection-source registration-update \
-    --id 26 \
-    --xibm-tenant-id tenantId \
-    --environment kPhysical \
-    --name update-protection-source \
-    --is-internal-encrypted=true \
-    --encryption-key encryptionKey \
-    --connection-id 26 \
-    --connections '[connectionConfig]' \
-    --connector-group-id 26 \
-    --advanced-configs '[keyValuePair]' \
-    --data-source-connection-id DatasourceConnectionId \
-    --last-modified-timestamp-usecs 26 \
-    --physical-params-endpoint exampleString \
-    --physical-params-force-register=true \
-    --physical-params-host-type kLinux \
-    --physical-params-physical-type kGroup \
-    --physical-params-applications kSQL,kOracle
-```
-{: pre}
-
-### `ibmcloud backup-recovery protection-source registration-patch`
-{: #backup-recovery-cli-protection-source-registration-patch-command}
-
-Patches a Protection Source.
-
-```sh
-ibmcloud backup-recovery protection-source registration-patch --id ID --xibm-tenant-id XIBM-TENANT-ID --environment ENVIRONMENT
-```
-
-
-#### Command options
-{: #backup-recovery-protection-source-registration-patch-cli-options}
-
-`--id` (int64)
-:   Specifies the id of the Protection Source registration. Required.
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`--environment` (string)
-:   Specifies the environment type of the Protection Source to be patched. Currently, the only environment that is supported is kCassandra. Required.
-
-    Allowable values are: `kPhysical`, `kSQL`, `kKubernetes`.
-
-#### Example
-{: #backup-recovery-protection-source-registration-patch-examples}
-
-```sh
-ibmcloud backup-recovery protection-source registration-patch \
-    --id 26 \
-    --xibm-tenant-id tenantId \
-    --environment kPhysical
-```
-{: pre}
-
-### `ibmcloud backup-recovery protection-source registration-delete`
-{: #backup-recovery-cli-protection-source-registration-delete-command}
-
-Delete Protection Source Registration.
-
-```sh
-ibmcloud backup-recovery protection-source registration-delete --id ID --xibm-tenant-id XIBM-TENANT-ID [--force]
-```
-
-
-#### Command options
-{: #backup-recovery-protection-source-registration-delete-cli-options}
-
-`--id` (int64)
-:   Specifies the ID of the Protection Source Registration. Required.
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`-f`, `--force` (bool)
-:   Force the command to execute without confirmation.
-
-#### Example
-{: #backup-recovery-protection-source-registration-delete-examples}
-
-```sh
-ibmcloud backup-recovery protection-source registration-delete \
-    --id 26 \
-    --xibm-tenant-id tenantId
-```
-{: pre}
-
-### `ibmcloud backup-recovery protection-source refresh`
-{: #backup-recovery-cli-protection-source-refresh-command}
-
-Refresh a Protection Source.
-
-```sh
-ibmcloud backup-recovery protection-source refresh --id ID --xibm-tenant-id XIBM-TENANT-ID
-```
-
-
-#### Command options
-{: #backup-recovery-protection-source-refresh-cli-options}
-
-`--id` (int64)
-:   Specifies the id of the Protection Source. Required.
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-#### Example
-{: #backup-recovery-protection-source-refresh-examples}
-
-```sh
-ibmcloud backup-recovery protection-source refresh \
-    --id 26 \
-    --xibm-tenant-id tenantId
+    --platform kWindows \
+    --linux-params-package-type kScript \
+    --output-file tempdir/example-output.txt
 ```
 {: pre}
 
@@ -1183,510 +423,1555 @@ ibmcloud backup-recovery agent-upgrade-task create \
 ```
 {: pre}
 
-## Protection-policy
-{: #backup-recovery-protection-policy-cli}
+## Connector-agent commands
+{: #backup-recovery-connector-agent-cli}
 
-Commands for ProtectionPolicy resource.
-
-```sh
-ibmcloud backup-recovery protection-policy --help
-```
-
-
-### `ibmcloud backup-recovery protection-policy list`
-{: #backup-recovery-cli-protection-policy-list-command}
-
-Lists protection policies based on filtering query parameters.
+Commands for ConnectorAgent resource.
 
 ```sh
-ibmcloud backup-recovery protection-policy list --xibm-tenant-id XIBM-TENANT-ID [--request-initiator-type REQUEST-INITIATOR-TYPE] [--ids IDS] [--policy-names POLICY-NAMES] [--types TYPES] [--exclude-linked-policies=EXCLUDE-LINKED-POLICIES] [--include-replicated-policies=INCLUDE-REPLICATED-POLICIES] [--include-stats=INCLUDE-STATS] [--vault-ids VAULT-IDS]
+ibmcloud backup-recovery connector-agent [action]
 ```
 
+### `ibmcloud backup-recovery connector-agent list`
+{: #backup-recovery-cli-connector-agent-list-command}
+
+List the connector agents for a given tenant based on filters on connection names or connection IDs (not both). If no filters are provided, it lists all agents for that tenant. Upon errors, partial results are not populated.
+
+```sh
+ibmcloud backup-recovery connector-agent list --xibm-tenant-id XIBM-TENANT-ID --tenant-id TENANT-ID [--connection-names CONNECTION-NAMES] [--connection-ids CONNECTION-IDS]
+```
 
 #### Command options
-{: #backup-recovery-protection-policy-list-cli-options}
+{: #backup-recovery-connector-agent-list-cli-options}
 
 `--xibm-tenant-id` (string)
 :   Specifies the unique id of the tenant. Required.
 
-`--request-initiator-type` (string)
-:   Specifies the type of request from UI, which is used for services like magneto to determine the priority of requests.
+`--tenant-id` (string)
+:   Specifies the ID of the tenant for which the connector agents are to be fetched. Required.
 
-    Allowable values are: `UIUser`, `UIAuto`, `Helios`.
+`--connection-names` ([]string)
+:   Specifies the connection names whose connector agents are to be fetched.
 
-`--ids` ([]string)
-:   Filter policies by a list of policy ids.
-
-`--policy-names` ([]string)
-:   Filter policies by a list of policy names.
-
-`--types` ([]string)
-:   Types specifies the policy type of policies to be returned.
-
-    Allowable list items are: `Regular`, `Internal`.
-
-`--exclude-linked-policies` (bool)
-:   If excludeLinkedPolicies is set to true, then only local policies that are created on the cluster will be returned. The result excludes all linked policies that are created from policy templates.
-
-`--include-replicated-policies` (bool)
-:   If includeReplicatedPolicies is set to true, then response also contains replicated policies. By default, replication policies are not included in the response.
-
-`--include-stats` (bool)
-:   If includeStats is set to true, then response returns a number of protection groups and objects. By default, the protection stats are not included in the response.
-
-`--vault-ids` ([]int64)
-:   Filter by a list of Vault ids. Policies archiving to any of the specified vaults will be returned.
+`--connection-ids` ([]int64)
+:   Specifies the connection IDs whose connector agents are to be fetched.
 
 #### Example
-{: #backup-recovery-protection-policy-list-examples}
+{: #backup-recovery-connector-agent-list-examples}
 
 ```sh
-ibmcloud backup-recovery protection-policy list \
+ibmcloud backup-recovery connector-agent list \
     --xibm-tenant-id tenantId \
-    --request-initiator-type UIUser \
-    --ids policyId1 \
-    --policy-names policyName1 \
-    --types Regular,Internal \
-    --exclude-linked-policies=true \
-    --include-replicated-policies=true \
-    --include-stats=true \
-    --vault-ids 26,27
+    --tenant-id exampleString \
+    --connection-names exampleString,anotherTestString \
+    --connection-ids 26,27
 ```
 {: pre}
 
-### `ibmcloud backup-recovery protection-policy create`
-{: #backup-recovery-cli-protection-policy-create-command}
+### `ibmcloud backup-recovery connector-agent config-get`
+{: #backup-recovery-cli-connector-agent-config-get-command}
 
-Create the Protection Policy and returns the newly created policy object.
+Get the configuration, containing JWT registration token, for claiming a connector agent to the DataProtect cluster.
 
 ```sh
-ibmcloud backup-recovery protection-policy create --xibm-tenant-id XIBM-TENANT-ID --name NAME [--backup-policy BACKUP-POLICY | --backup-policy-regular BACKUP-POLICY-REGULAR --backup-policy-log BACKUP-POLICY-LOG --backup-policy-bmr BACKUP-POLICY-BMR --backup-policy-cdp BACKUP-POLICY-CDP --backup-policy-storage-array-snapshot BACKUP-POLICY-STORAGE-ARRAY-SNAPSHOT --backup-policy-run-timeouts BACKUP-POLICY-RUN-TIMEOUTS] [--description DESCRIPTION] [--blackout-window BLACKOUT-WINDOW] [--extended-retention EXTENDED-RETENTION] [--remote-target-policy REMOTE-TARGET-POLICY | --remote-target-policy-replication-targets REMOTE-TARGET-POLICY-REPLICATION-TARGETS --remote-target-policy-archival-targets REMOTE-TARGET-POLICY-ARCHIVAL-TARGETS --remote-target-policy-cloud-spin-targets REMOTE-TARGET-POLICY-CLOUD-SPIN-TARGETS --remote-target-policy-onprem-deploy-targets REMOTE-TARGET-POLICY-ONPREM-DEPLOY-TARGETS --remote-target-policy-rpaas-targets REMOTE-TARGET-POLICY-RPAAS-TARGETS] [--cascaded-targets-config CASCADED-TARGETS-CONFIG] [--retry-options RETRY-OPTIONS | --retry-options-retries RETRY-OPTIONS-RETRIES --retry-options-retry-interval-mins RETRY-OPTIONS-RETRY-INTERVAL-MINS] [--data-lock DATA-LOCK] [--version VERSION] [--is-cbs-enabled=IS-CBS-ENABLED] [--last-modification-time-usecs LAST-MODIFICATION-TIME-USECS] [--template-id TEMPLATE-ID]
+ibmcloud backup-recovery connector-agent config-get --xibm-tenant-id XIBM-TENANT-ID
 ```
 
-
 #### Command options
-{: #backup-recovery-protection-policy-create-cli-options}
+{: #backup-recovery-connector-agent-config-get-cli-options}
 
 `--xibm-tenant-id` (string)
 :   Specifies the unique id of the tenant. Required.
-
-`--name` (string)
-:   Specifies the name of the Protection Policy. Required.
-
-`--backup-policy`
-:   Specifies the backup schedule and retentions of a Protection Policy. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy=@path/to/file.json`.
-
-`--description` (string)
-:   Specifies the description of the Protection Policy.
-
-`--blackout-window`
-:   List of Blackout Windows. If specified, this field defines blackout periods when new Group Runs are not started. If a Group Run has been scheduled but not yet executed and the blackout period starts, the behavior depends on the policy field AbortInBlackoutPeriod.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--blackout-window=@path/to/file.json`.
-
-`--extended-retention`
-:   Specifies more retention policies that should be applied to the backup snapshots. A backup snapshot is retained up to a time that is the maximum of all retention policies that are applicable to it.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--extended-retention=@path/to/file.json`.
-
-`--remote-target-policy`
-:   Specifies the replication, archival, and cloud spin targets of Protection Policy. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy=@path/to/file.json`.
-
-`--cascaded-targets-config`
-:   Specifies the configuration for cascaded replications. Using cascaded replication, replication cluster(Rx) can further replicate and archive the snapshot copies to further targets. It's recommended creating cascaded configuration where protection group is created.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--cascaded-targets-config=@path/to/file.json`.
-
-`--retry-options`
-:   Retry Options of a Protection Policy when a Protection Group run fails. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--retry-options=@path/to/file.json`.
-
-`--data-lock` (string)
-:   This field is now deprecated. Use the DataLockConfig in the backup retention.
-
-    Allowable values are: `Compliance`, `Administrative`.
-
-`--version` (int64)
-:   Specifies the current policy version. Policy version is incremented for optionally supporting new features and differentiating across releases.
-
-`--is-cbs-enabled` (bool)
-:   Specifies true if Calender Based Schedule is supported by the client. The default value is assumed as false for this feature.
-
-`--last-modification-time-usecs` (int64)
-:   Specifies the last time this Policy was updated. If this is passed into a PUT request, then the backend validates that the timestamp passed in matches the time that the policy was actually last modified. If the two timestamps do not match, then the request is rejected with a stale error.
-
-`--template-id` (string)
-:   Specifies the parent policy template id to which the policy is linked to.
-
-`--backup-policy-regular`
-:   Specifies the Incremental and Full policy settings and also the common Retention policy settings.". This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-regular=@path/to/file.json`.
-
-`--backup-policy-log`
-:   Specifies log backup settings for a Protection Group. This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-log=@path/to/file.json`.
-
-`--backup-policy-bmr`
-:   Specifies the BMR schedule in case of physical source protection. This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-bmr=@path/to/file.json`.
-
-`--backup-policy-cdp`
-:   Specifies CDP (Continuous Data Protection) backup settings for a Protection Group. This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-cdp=@path/to/file.json`.
-
-`--backup-policy-storage-array-snapshot`
-:   Specifies storage snapshot management backup settings for a Protection Group. This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-storage-array-snapshot=@path/to/file.json`.
-
-`--backup-policy-run-timeouts`
-:   Specifies the backup timeouts for different type of runs(kFull, kRegular, and so on). This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-run-timeouts=@path/to/file.json`.
-
-`--remote-target-policy-replication-targets`
-:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-replication-targets=@path/to/file.json`.
-
-`--remote-target-policy-archival-targets`
-:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-archival-targets=@path/to/file.json`.
-
-`--remote-target-policy-cloud-spin-targets`
-:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-cloud-spin-targets=@path/to/file.json`.
-
-`--remote-target-policy-onprem-deploy-targets`
-:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-onprem-deploy-targets=@path/to/file.json`.
-
-`--remote-target-policy-rpaas-targets`
-:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-rpaas-targets=@path/to/file.json`.
-
-`--retry-options-retries` (int64)
-:   Specifies the number of times to retry capturing Snapshots before the Protection Group Run fails. This option provides a value for a subfield of the JSON option 'retry-options'. It is mutually exclusive with that option.
-
-    The minimum value is `0`.
-
-`--retry-options-retry-interval-mins` (int64)
-:   Specifies the number of minutes before retrying a failed Protection Group. This option provides a value for a subfield of the JSON option 'retry-options'. It is mutually exclusive with that option.
-
-    The minimum value is `1`.
-
-#### Examples
-{: #backup-recovery-protection-policy-create-examples}
-
-
-
-```sh
-ibmcloud backup-recovery protection-policy create \
-    --xibm-tenant-id tenantId \
-    --name create-protection-policy \
-    --backup-policy '{"regular": {"incremental": {"schedule": {"unit": "Minutes", "minuteSchedule": {"frequency": 1}}}, "full": {"schedule": {"unit": "Days", "daySchedule": {"frequency": 1}}}, "retention": {"unit": "Days", "duration": 1}, "primaryBackupTarget": {"targetType": "Local", "useDefaultBackupTarget": true}}}' \
-    --description 'Protection Policy'
-```
-{: pre}
-
-Alternatively, granular options are available for the subfields of JSON string options:
-```sh
-ibmcloud backup-recovery protection-policy create \
-    --xibm-tenant-id tenantId \
-    --name create-protection-policy \
-    --description 'Protection Policy' \
-    --blackout-window '[blackoutWindow]' \
-    --extended-retention '[extendedRetentionPolicy]' \
-    --cascaded-targets-config '[cascadedTargetConfiguration]' \
-    --data-lock Compliance \
-    --version 38 \
-    --is-cbs-enabled=true \
-    --last-modification-time-usecs 26 \
-    --template-id protection-policy-template \
-    --backup-policy-regular regularBackupPolicy \
-    --backup-policy-log logBackupPolicy \
-    --backup-policy-bmr bmrBackupPolicy \
-    --backup-policy-cdp cdpBackupPolicy \
-    --backup-policy-storage-array-snapshot storageArraySnapshotBackupPolicy \
-    --backup-policy-run-timeouts '[cancellationTimeoutParams]' \
-    --remote-target-policy-replication-targets '[replicationTargetConfiguration]' \
-    --remote-target-policy-archival-targets '[archivalTargetConfiguration]' \
-    --remote-target-policy-cloud-spin-targets '[cloudSpinTargetConfiguration]' \
-    --remote-target-policy-onprem-deploy-targets '[onpremDeployTargetConfiguration]' \
-    --remote-target-policy-rpaas-targets '[rpaasTargetConfiguration]' \
-    --retry-options-retries 0 \
-    --retry-options-retry-interval-mins 1
-```
-{: pre}
-
-### `ibmcloud backup-recovery protection-policy get`
-{: #backup-recovery-cli-protection-policy-get-command}
-
-Returns the Protection Policy details based on provided Policy Id.
-
-```sh
-ibmcloud backup-recovery protection-policy get --id ID --xibm-tenant-id XIBM-TENANT-ID [--request-initiator-type REQUEST-INITIATOR-TYPE]
-```
-
-
-#### Command options
-{: #backup-recovery-protection-policy-get-cli-options}
-
-`--id` (string)
-:   Specifies a unique id of the Protection Policy to return. Required.
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`--request-initiator-type` (string)
-:   Specifies the type of request from UI, which is used for services like magneto to determine the priority of requests.
-
-    Allowable values are: `UIUser`, `UIAuto`, `Helios`.
 
 #### Example
-{: #backup-recovery-protection-policy-get-examples}
+{: #backup-recovery-connector-agent-config-get-examples}
 
 ```sh
-ibmcloud backup-recovery protection-policy get \
-    --id exampleString \
-    --xibm-tenant-id tenantId \
-    --request-initiator-type UIUser
+ibmcloud backup-recovery connector-agent config-get \
+    --xibm-tenant-id tenantId
 ```
 {: pre}
 
-### `ibmcloud backup-recovery protection-policy update`
-{: #backup-recovery-cli-protection-policy-update-command}
+### `ibmcloud backup-recovery connector-agent register`
+{: #backup-recovery-cli-connector-agent-register-command}
 
-Specifies the request to update the existing Protection Policy. On successful update, returns the updated policy object.
+Register a connector agent with a backup instance using the supplied registration token. The registration token for the connector agent with which this is to be registered has to be obtained by invoking the relevant `/connector-agents` APIs on the backup instance. When a duplicate registration is attempted, this API returns success with a header indicating that it was already registered.
 
 ```sh
-ibmcloud backup-recovery protection-policy update --id ID --xibm-tenant-id XIBM-TENANT-ID --name NAME [--backup-policy BACKUP-POLICY | --backup-policy-regular BACKUP-POLICY-REGULAR --backup-policy-log BACKUP-POLICY-LOG --backup-policy-bmr BACKUP-POLICY-BMR --backup-policy-cdp BACKUP-POLICY-CDP --backup-policy-storage-array-snapshot BACKUP-POLICY-STORAGE-ARRAY-SNAPSHOT --backup-policy-run-timeouts BACKUP-POLICY-RUN-TIMEOUTS] [--description DESCRIPTION] [--blackout-window BLACKOUT-WINDOW] [--extended-retention EXTENDED-RETENTION] [--remote-target-policy REMOTE-TARGET-POLICY | --remote-target-policy-replication-targets REMOTE-TARGET-POLICY-REPLICATION-TARGETS --remote-target-policy-archival-targets REMOTE-TARGET-POLICY-ARCHIVAL-TARGETS --remote-target-policy-cloud-spin-targets REMOTE-TARGET-POLICY-CLOUD-SPIN-TARGETS --remote-target-policy-onprem-deploy-targets REMOTE-TARGET-POLICY-ONPREM-DEPLOY-TARGETS --remote-target-policy-rpaas-targets REMOTE-TARGET-POLICY-RPAAS-TARGETS] [--cascaded-targets-config CASCADED-TARGETS-CONFIG] [--retry-options RETRY-OPTIONS | --retry-options-retries RETRY-OPTIONS-RETRIES --retry-options-retry-interval-mins RETRY-OPTIONS-RETRY-INTERVAL-MINS] [--data-lock DATA-LOCK] [--version VERSION] [--is-cbs-enabled=IS-CBS-ENABLED] [--last-modification-time-usecs LAST-MODIFICATION-TIME-USECS] [--template-id TEMPLATE-ID]
+ibmcloud backup-recovery connector-agent register --registration-token REGISTRATION-TOKEN --connection-name CONNECTION-NAME [--join-existing-connection=JOIN-EXISTING-CONNECTION]
+```
+
+#### Command options
+{: #backup-recovery-connector-agent-register-cli-options}
+
+`--registration-token` (string)
+:   The JWT registration token. A single token can be used to register multiple connector agents in that tenant. By default, the token is valid for 24 hours. Required.
+
+`--connection-name` (string)
+:   Specifies the name to be associated with the connector agent. This must be unique within the tenant to which this connector agent is registered. Required.
+
+`--join-existing-connection` (bool)
+:   Whether this agent is joining a connection that was already claimed by a previous registration (for example, another agent in the same cluster for clustered sources). When true, the server adds this agent to the existing connection instead of rejecting the request as a duplicate. If the connection does not yet exist, a new one is created regardless of this flag. The default value is false.
+
+#### Example
+{: #backup-recovery-connector-agent-register-examples}
+
+```sh
+ibmcloud backup-recovery connector-agent register \
+    --registration-token exampleString \
+    --connection-name exampleString \
+    --join-existing-connection=false
+```
+{: pre}
+
+
+
+### `ibmcloud backup-recovery access-token-generate --help`
+{: #backup-recovery-cli-access-generate-help-command}
+
+access-token-generate - No Privileges Required
+
+The POST request returns an access token and type in the response that is generated by the BRS Cluster. The generated token is valid for 24 hours. If a request is made with an expired token, the `Token expired` error message is returned.
+
+
+
+```sh
+ibmcloud backup-recovery access-token-generate [--certificate CERTIFICATE] [--domain DOMAIN] [--otp-code OTP-CODE] [--otp-type OTP-TYPE] [--password PASSWORD] [--private-key PRIVATE-KEY] [--username USERNAME]
+```
+
+#### Command options
+{: #backup-recovery-access-generate-cli-options}
+
+`--certificate` (string)
+:   Specifies the certificate for logging in the cert base auth cluster.
+
+`--domain` (string)
+:   Specifies the domain the user is logging in to. For a Local user model, the domain is always LOCAL. For LDAP/AD user models, the domain will map to an LDAP connection string. A user is uniquely identified by a combination of username and domain. If this is not set, LOCAL is assumed.
+
+`--otp-code` (string)
+:   Specifies OTP code for MFA verification.
+
+`--otp-type` (string)
+:   Specifies OTP type for MFA verification. `Totp` implies the code is TOTP. `Email` implies the code is email OTP. Allowable values are: Totp, Email.
+
+`--password` (string)
+:   Specifies the password of the BRS user account.
+
+`--private-key` (string)
+:   Specifies the matching private key of the above certificate.
+
+`--username` (string)
+:   Specifies the login name of the BRS user.
+
+#### Example
+{: #backup-recovery-access-generate-examples}
+
+```sh
+ibmcloud backup-recovery access-token-generate \
+    --certificate exampleString \
+    --domain exampleString \
+    --otp-code exampleString \
+    --otp-type Totp \
+    --password exampleString \
+    --private-key exampleString \
+    --username exampleString
+```
+{: pre}
+
+## Data-source-connection
+{: #backup-recovery-data-source-connection-cli}
+
+Commands for DataSourceConnection resource.
+
+```sh
+ibmcloud backup-recovery data-source-connection --help
+```
+
+
+### `ibmcloud backup-recovery data-source-connection list`
+{: #backup-recovery-cli-data-source-connection-list-command}
+
+Gets all specified data-source connections.
+
+```sh
+ibmcloud backup-recovery data-source-connection list --xibm-tenant-id XIBM-TENANT-ID [--connection-ids CONNECTION-IDS] [--connection-names CONNECTION-NAMES]
 ```
 
 
 #### Command options
-{: #backup-recovery-protection-policy-update-cli-options}
-
-`--id` (string)
-:   Specifies a unique id of the Protection Policy to update. Required.
+{: #backup-recovery-data-source-connection-list-cli-options}
 
 `--xibm-tenant-id` (string)
 :   Specifies the unique id of the tenant. Required.
 
-`--name` (string)
-:   Specifies the name of the Protection Policy. Required.
+`--connection-ids` ([]string)
+:   Specifies the unique IDs of the connections, which are to be fetched.
 
-`--backup-policy`
-:   Specifies the backup schedule and retentions of a Protection Policy. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
+`--connection-names` ([]string)
+:   Specifies the names of the connections that are to be fetched.
 
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy=@path/to/file.json`.
-
-`--description` (string)
-:   Specifies the description of the Protection Policy.
-
-`--blackout-window`
-:   List of Blackout Windows. If specified, this field defines blackout periods when new Group Runs are not started. If a Group Run has been scheduled but not yet executed and the blackout period starts, the behavior depends on the policy field AbortInBlackoutPeriod.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--blackout-window=@path/to/file.json`.
-
-`--extended-retention`
-:   Specifies more retention policies that should be applied to the backup snapshots. A backup snapshot is retained up to a time that is the maximum of all retention policies that are applicable to it.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--extended-retention=@path/to/file.json`.
-
-`--remote-target-policy`
-:   Specifies the replication, archival, and cloud spin targets of Protection Policy. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy=@path/to/file.json`.
-
-`--cascaded-targets-config`
-:   Specifies the configuration for cascaded replications. Using cascaded replication, replication cluster(Rx) can further replicate and archive the snapshot copies to further targets. It's recommended creating cascaded configuration where protection group is created.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--cascaded-targets-config=@path/to/file.json`.
-
-`--retry-options`
-:   Retry Options of a Protection Policy when a Protection Group run fails. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--retry-options=@path/to/file.json`.
-
-`--data-lock` (string)
-:   This field is now deprecated. Use the DataLockConfig in the backup retention.
-
-    Allowable values are: `Compliance`, `Administrative`.
-
-`--version` (int64)
-:   Specifies the current policy version. Policy version is incremented for optionally supporting new features and differentiating across releases.
-
-`--is-cbs-enabled` (bool)
-:   Specifies true if Calender Based Schedule is supported by the client. The default value is assumed as false for this feature.
-
-`--last-modification-time-usecs` (int64)
-:   Specifies the last time this Policy was updated. If this is passed into a PUT request, then the backend validates that the timestamp passed in matches the time that the policy was actually last modified. If the two timestamps do not match, then the request is rejected with a stale error.
-
-`--template-id` (string)
-:   Specifies the parent policy template id to which the policy is linked to.
-
-`--backup-policy-regular`
-:   Specifies the Incremental and Full policy settings and also the common Retention policy settings.". This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-regular=@path/to/file.json`.
-
-`--backup-policy-log`
-:   Specifies log backup settings for a Protection Group. This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-log=@path/to/file.json`.
-
-`--backup-policy-bmr`
-:   Specifies the BMR schedule in case of physical source protection. This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-bmr=@path/to/file.json`.
-
-`--backup-policy-cdp`
-:   Specifies CDP (Continuous Data Protection) backup settings for a Protection Group. This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-cdp=@path/to/file.json`.
-
-`--backup-policy-storage-array-snapshot`
-:   Specifies storage snapshot management backup settings for a Protection Group. This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-storage-array-snapshot=@path/to/file.json`.
-
-`--backup-policy-run-timeouts`
-:   Specifies the backup timeouts for different type of runs(kFull, kRegular, etc.). This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-run-timeouts=@path/to/file.json`.
-
-`--remote-target-policy-replication-targets`
-:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-replication-targets=@path/to/file.json`.
-
-`--remote-target-policy-archival-targets`
-:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-archival-targets=@path/to/file.json`.
-
-`--remote-target-policy-cloud-spin-targets`
-:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-cloud-spin-targets=@path/to/file.json`.
-
-`--remote-target-policy-onprem-deploy-targets`
-:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-onprem-deploy-targets=@path/to/file.json`.
-
-`--remote-target-policy-rpaas-targets`
-:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
-
-    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-rpaas-targets=@path/to/file.json`.
-
-`--retry-options-retries` (int64)
-:   Specifies the number of times to retry capturing Snapshots before the Protection Group Run fails. This option provides a value for a subfield of the JSON option 'retry-options'. It is mutually exclusive with that option.
-
-    The minimum value is `0`.
-
-`--retry-options-retry-interval-mins` (int64)
-:   Specifies the number of minutes before retrying a failed Protection Group. This option provides a value for a subfield of the JSON option 'retry-options'. It is mutually exclusive with that option.
-
-    The minimum value is `1`.
-
-#### Examples
-{: #backup-recovery-protection-policy-update-examples}
+#### Example
+{: #backup-recovery-data-source-connection-list-examples}
 
 ```sh
-ibmcloud backup-recovery protection-policy update \
-    --id exampleString \
+ibmcloud backup-recovery data-source-connection list \
     --xibm-tenant-id tenantId \
-    --name update-protection-policy \
-    --backup-policy '{"regular": {"incremental": {"schedule": {"unit": "Minutes", "minuteSchedule": {"frequency": 1}, "hourSchedule": {"frequency": 1}, "daySchedule": {"frequency": 1}, "weekSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]}, "monthSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "weekOfMonth": "First", "dayOfMonth": 10}, "yearSchedule": {"dayOfYear": "First"}}}, "full": {"schedule": {"unit": "Days", "daySchedule": {"frequency": 1}, "weekSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]}, "monthSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "weekOfMonth": "First", "dayOfMonth": 10}, "yearSchedule": {"dayOfYear": "First"}}}, "fullBackups": [{"schedule": {"unit": "Days", "daySchedule": {"frequency": 1}, "weekSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]}, "monthSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "weekOfMonth": "First", "dayOfMonth": 10}, "yearSchedule": {"dayOfYear": "First"}}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}}], "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "primaryBackupTarget": {"targetType": "Local", "archivalTargetSettings": {"targetId": 26, "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}}, "useDefaultBackupTarget": true}}, "log": {"schedule": {"unit": "Minutes", "minuteSchedule": {"frequency": 1}, "hourSchedule": {"frequency": 1}}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}}, "bmr": {"schedule": {"unit": "Days", "daySchedule": {"frequency": 1}, "weekSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]}, "monthSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "weekOfMonth": "First", "dayOfMonth": 10}, "yearSchedule": {"dayOfYear": "First"}}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}}, "cdp": {"retention": {"unit": "Minutes", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}}, "storageArraySnapshot": {"schedule": {"unit": "Minutes", "minuteSchedule": {"frequency": 1}, "hourSchedule": {"frequency": 1}, "daySchedule": {"frequency": 1}, "weekSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]}, "monthSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "weekOfMonth": "First", "dayOfMonth": 10}, "yearSchedule": {"dayOfYear": "First"}}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}}, "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}]}' \
-    --description 'Protection Policy' \
-    --blackout-window '[{"day": "Sunday", "startTime": {"hour": 1, "minute": 15, "timeZone": "America/Los_Angeles"}, "endTime": {"hour": 1, "minute": 15, "timeZone": "America/Los_Angeles"}, "configId": "Config-Id"}]' \
-    --extended-retention '[{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]' \
-    --remote-target-policy '{"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}' \
-    --cascaded-targets-config '[{"sourceClusterId": 26, "remoteTargets": {"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}}]' \
-    --retry-options '{"retries": 0, "retryIntervalMins": 1}' \
-    --data-lock Compliance \
-    --version 38 \
-    --is-cbs-enabled=true \
-    --last-modification-time-usecs 26 \
-    --template-id protection-policy-template
+    --connection-ids connectionId1,connectionId2 \
+    --connection-names connectionName1,connectionName2
 ```
 {: pre}
 
-Alternatively, granular options are available for the subfields of JSON string options:
-```sh
-ibmcloud backup-recovery protection-policy update \
-    --id exampleString \
-    --xibm-tenant-id tenantId \
-    --name update-protection-policy \
-    --description 'Protection Policy' \
-    --blackout-window '[blackoutWindow]' \
-    --extended-retention '[extendedRetentionPolicy]' \
-    --cascaded-targets-config '[cascadedTargetConfiguration]' \
-    --data-lock Compliance \
-    --version 38 \
-    --is-cbs-enabled=true \
-    --last-modification-time-usecs 26 \
-    --template-id protection-policy-template \
-    --backup-policy-regular regularBackupPolicy \
-    --backup-policy-log logBackupPolicy \
-    --backup-policy-bmr bmrBackupPolicy \
-    --backup-policy-cdp cdpBackupPolicy \
-    --backup-policy-storage-array-snapshot storageArraySnapshotBackupPolicy \
-    --backup-policy-run-timeouts '[cancellationTimeoutParams]' \
-    --remote-target-policy-replication-targets '[replicationTargetConfiguration]' \
-    --remote-target-policy-archival-targets '[archivalTargetConfiguration]' \
-    --remote-target-policy-cloud-spin-targets '[cloudSpinTargetConfiguration]' \
-    --remote-target-policy-onprem-deploy-targets '[onpremDeployTargetConfiguration]' \
-    --remote-target-policy-rpaas-targets '[rpaasTargetConfiguration]' \
-    --retry-options-retries 0 \
-    --retry-options-retry-interval-mins 1
-```
-{: pre}
+### `ibmcloud backup-recovery data-source-connection create`
+{: #backup-recovery-cli-data-source-connection-create-command}
 
-### `ibmcloud backup-recovery protection-policy delete`
-{: #backup-recovery-cli-protection-policy-delete-command}
-
-Deletes a Protection Policy based on given policy id.
+Creates a data-source connection that can be used to register and protect sources, to access filer services, and so on.
 
 ```sh
-ibmcloud backup-recovery protection-policy delete --id ID --xibm-tenant-id XIBM-TENANT-ID [--force]
+ibmcloud backup-recovery data-source-connection create --xibm-tenant-id XIBM-TENANT-ID --connection-name CONNECTION-NAME [--connection-env-type CONNECTION-ENV-TYPE]
 ```
 
 
 #### Command options
-{: #backup-recovery-protection-policy-delete-cli-options}
-
-`--id` (string)
-:   Specifies a unique id of the Protection Policy to delete. Required.
+{: #backup-recovery-data-source-connection-create-cli-options}
 
 `--xibm-tenant-id` (string)
 :   Specifies the unique id of the tenant. Required.
 
-`--force` (bool)
+`--connection-name` (string)
+:   Specifies the name of the connection being created. For a given tenant, different connections can't have the same name. However, two (or more) different tenants can each have a connection with the same name. Required.
+
+`--connection-env-type` (string)
+:   Specifies the environment type of the connection being created. Once specified, the connection environment type cannot be changed, and it will only allow the same environment type for connectors in the connection. Allowable values are: `kRoksVpc`, `kRoksClassic`, `kIksVpc`, `kIksClassic`.
+
+#### Example
+{: #backup-recovery-data-source-connection-create-examples}
+
+```sh
+ibmcloud backup-recovery data-source-connection create \
+    --connection-name data-source-connection \
+    --xibm-tenant-id tenantId \
+    --connection-env-type kRoksVpc
+```
+{: pre}
+
+### `ibmcloud backup-recovery data-source-connection delete`
+{: #backup-recovery-cli-data-source-connection-delete-command}
+
+Delete a data-source connection by using its ID. After deleting a connection, any connectors within it won't be able to connect to the cluster. A connection should only be deleted after ensuring that no sources are using it.
+
+```sh
+ibmcloud backup-recovery data-source-connection delete --connection-id CONNECTION-ID --xibm-tenant-id XIBM-TENANT-ID [--force]
+```
+
+
+#### Command options
+{: #backup-recovery-data-source-connection-delete-cli-options}
+
+`--connection-id` (string)
+:   Specifies the ID of the connection, connectors belonging to which are to be fetched. Required.
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`-f`, `--force` (bool)
 :   Force the command to execute.
 
 #### Example
-{: #backup-recovery-protection-policy-delete-examples}
+{: #backup-recovery-data-source-connection-delete-examples}
+
+```sh
+ibmcloud backup-recovery data-source-connection delete \
+    --connection-id exampleString \
+    --xibm-tenant-id tenantId
+```
+{: pre}
+
+### `ibmcloud backup-recovery data-source-connection patch`
+{: #backup-recovery-cli-data-source-connection-patch-command}
+
+Patch the data-source connection specified by the ID in the request path.
+
+```sh
+ibmcloud backup-recovery data-source-connection patch --connection-id CONNECTION-ID --xibm-tenant-id XIBM-TENANT-ID --connection-name CONNECTION-NAME
+```
+
+
+#### Command options
+{: #backup-recovery-data-source-connection-patch-cli-options}
+
+`--connection-id` (string)
+:   Specifies the ID of the connection, connectors belonging to which are to be fetched. Required.
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`--connection-name` (string)
+:   A new name for the connection being patched. Required.
+
+#### Example
+{: #backup-recovery-data-source-connection-patch-examples}
+
+```sh
+ibmcloud backup-recovery data-source-connection patch \
+    --connection-id connectionId \
+    --xibm-tenant-id tenantId \
+    --connection-name connectionName
+```
+{: pre}
+
+### `ibmcloud backup-recovery data-source-connection registration-token-generate`
+{: #backup-recovery-cli-data-source-connection-registration-token-generate-command}
+
+Generate a token to register connectors against the data-source connection specified by the ID in the request path. The same token can be used to register multiple connectors as long as the token is valid. Once the token expires, typically in a day, this API can be hit again to generate another token.
+
+```sh
+ibmcloud backup-recovery data-source-connection registration-token-generate --connection-id CONNECTION-ID --xibm-tenant-id XIBM-TENANT-ID
+```
+
+
+#### Command options
+{: #backup-recovery-data-source-connection-registration-token-generate-cli-options}
+
+`--connection-id` (string)
+:   Specifies the ID of the connection, connectors belonging to which are to be fetched. Required.
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+#### Example
+{: #backup-recovery-data-source-connection-registration-token-generate-examples}
+
+```sh
+ibmcloud backup-recovery data-source-connection registration-token-generate \
+    --connection-id exampleString \
+    --xibm-tenant-id tenantId
+```
+{: pre}
+
+## Data-source-connector
+{: #backup-recovery-data-source-connector-cli}
+
+Commands for DataSourceConnector resource.
+
+```sh
+ibmcloud backup-recovery data-source-connector --help
+```
+
+
+### `ibmcloud backup-recovery data-source-connector list`
+{: #backup-recovery-cli-data-source-connector-list-command}
+
+Gets all specified data-source connectors.
+
+```sh
+ibmcloud backup-recovery data-source-connector list --xibm-tenant-id XIBM-TENANT-ID [--connector-ids CONNECTOR-IDS] [--connector-names CONNECTOR-NAMES] [--connection-id CONNECTION-ID]
+```
+
+
+#### Command options
+{: #backup-recovery-data-source-connector-list-cli-options}
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`--connector-ids` ([]string)
+:   Specifies the unique IDs of the connectors, which are to be fetched.
+
+`--connector-names` ([]string)
+:   Specifies the names of the connectors, which are to be fetched.
+
+`--connection-id` (string)
+:   Specifies the ID of the connection, connectors belonging to which are to be fetched.
+
+#### Example
+{: #backup-recovery-data-source-connector-list-examples}
+
+```sh
+ibmcloud backup-recovery data-source-connector list \
+    --xibm-tenant-id tenantId \
+    --connector-ids connectorId1,connectorId2 \
+    --connector-names connectionName1,connectionName2 \
+    --connection-id exampleString
+```
+{: pre}
+
+### `ibmcloud backup-recovery data-source-connector delete`
+{: #backup-recovery-cli-data-source-connector-delete-command}
+
+Delete the data-source connector specified by the ID in the request path.
+
+```sh
+ibmcloud backup-recovery data-source-connector delete --connector-id CONNECTOR-ID --xibm-tenant-id XIBM-TENANT-ID [--force]
+```
+
+
+#### Command options
+{: #backup-recovery-data-source-connector-delete-cli-options}
+
+`--connector-id` (string)
+:   Specifies the unique ID of the connector that is to be deleted. Required.
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`-f`, `--force` (bool)
+:   Force the command to execute without confirmation.
+
+#### Example
+{: #backup-recovery-data-source-connector-delete-examples}
+
+```sh
+ibmcloud backup-recovery data-source-connector delete \
+    --connector-id connectorId \
+    --xibm-tenant-id tenantId
+```
+{: pre}
+
+### `ibmcloud backup-recovery data-source-connector patch`
+{: #backup-recovery-cli-data-source-connector-patch-command}
+
+Patch the data-source connector specified by the ID in the request path.
+
+```sh
+ibmcloud backup-recovery data-source-connector patch --connector-id CONNECTOR-ID --xibm-tenant-id XIBM-TENANT-ID [--connector-name CONNECTOR-NAME]
+```
+
+
+#### Command options
+{: #backup-recovery-data-source-connector-patch-cli-options}
+
+`--connector-id` (string)
+:   Specifies the unique ID of the connector that is to be patched. Required.
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`--connector-name` (string)
+:   Name of the connector.
+
+#### Example
+{: #backup-recovery-data-source-connector-patch-examples}
+
+```sh
+ibmcloud backup-recovery data-source-connector patch \
+    --connector-id connectorID \
+    --xibm-tenant-id tenantId \
+    --connector-name connectorName
+```
+{: pre}
+### `ibmcloud backup-recovery data-source-connector-logs`
+{: #backup-recovery-cli-data-source-connector-logs-command}
+
+Lists the logs corresponding to the data-source connector creation and registration.
+
+```sh
+ibmcloud backup-recovery data-source-connector-logs --access-token ACCESS-TOKEN
+```
+
+
+#### Command options
+{: #backup-recovery-data-source-connector-logs-cli-options}
+
+`--access-token` (string)
+:   Access-token that is received from the connector. Required.
+
+#### Example
+{: #backup-recovery-data-source-connector-logs-examples}
+
+```sh
+ibmcloud backup-recovery data-source-connector-logs \
+    --access-token exampleString
+```
+{: pre}
+### `ibmcloud backup-recovery data-source-connector-register`
+{: #backup-recovery-cli-data-source-connector-register-command}
+
+Register a data source connector with a cluster by using the supplied registration token. The registration token for the data-source connection with which this connector is to be registered has to be obtained by the user by invoking the relevant '/data-source-connections' APIs.
+
+```sh
+ibmcloud backup-recovery data-source-connector-register --registration-token REGISTRATION-TOKEN [--access-token ACCESS-TOKEN] [--connector-id CONNECTOR-ID]
+```
+
+
+#### Command options
+{: #backup-recovery-data-source-connector-register-cli-options}
+
+`--registration-token` (string)
+:   The registration token. Required.
+
+`--access-token` (string)
+:   Access token for authentication.
+
+`--connector-id` (int64)
+:   The connector's ID to be used for registration. Two connectors belonging to the same tenant are guaranteed to have different IDs.
+
+#### Example
+{: #backup-recovery-data-source-connector-register-examples}
+
+```sh
+ibmcloud backup-recovery data-source-connector-register \
+    --access-token exampleString \
+    --registration-token exampleString \
+    --connector-id 26
+```
+### `ibmcloud backup-recovery data-source-connector-status`
+{: #backup-recovery-cli-data-source-connector-status-command}
+
+Lists the data source connector status, which includes registration as well as cluster-connectivity status.
+
+```sh
+ibmcloud backup-recovery data-source-connector-status --access-token ACCESS-TOKEN
+```
+
+
+#### Command options
+{: #backup-recovery-data-source-connector-status-cli-options}
+
+`--access-token` (string)
+:   Access-token that is received from the connector. Required.
+
+#### Example
+{: #backup-recovery-data-source-connector-status-examples}
+
+```sh
+ibmcloud backup-recovery data-source-connector-status --access-token exampleString
+```
+{: pre}
+
+## Data source connector commands
+{: #backup-recovery-data-source-connector-commands-cli}
+
+### `ibmcloud backup-recovery connector-metadata-get`
+{: #backup-recovery-cli-connector-metadata-get-command}
+
+Get information about the available connectors.
+
+```sh
+ibmcloud backup-recovery connector-metadata-get --xibm-tenant-id XIBM-TENANT-ID
+```
+
+
+#### Command options
+{: #backup-recovery-connector-metadata-get-cli-options}
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+#### Example
+{: #backup-recovery-connector-metadata-get-examples}
+
+```sh
+ibmcloud backup-recovery connector-metadata-get \
+    --xibm-tenant-id tenantId
+```
+{: pre}
+
+## End-to-end example: Kubernetes backup and recovery
+{: #backup-recovery-k8s-end-to-end-example}
+
+This section demonstrates a complete, end-to-end workflow for protecting a Kubernetes (IKS/ROKS) cluster by using the {{site.data.keyword.baas_full_notm}} CLI.
+The example covers cluster registration, policy creation, backup execution, recovery, and clean up.
+{: .shortdesc}
+
+### Prerequisites
+{: #backup-recovery-k8s-example-prereqs}
+
+Before you begin, ensure that you have the following:
+
+* {{site.data.keyword.cloud_notm}} CLI installed - verify with:
+  ```sh
+  ibmcloud --version
+  ```
+  {: pre}
+
+* `backup-recovery` CLI plug-in installed - verify with:
+  ```sh
+  ibmcloud plugin list | grep backup-recovery
+  ```
+  {: pre}
+
+  If not installed, run:
+  ```sh
+  ibmcloud plugin install backup-recovery
+  ```
+  {: pre}
+
+* `kubectl` configured for the source/target Kubernetes cluster - verify with:
+  ```sh
+  kubectl version --client
+  kubectl get nodes
+  ```
+  {: pre}
+
+* Access to {{site.data.keyword.cloud_notm}} instance.
+* IAM API key for authentication.
+
+### Step 1: Log in to IBM Cloud
+{: #backup-recovery-k8s-example-step1}
+
+Log in to {{site.data.keyword.cloud_notm}} by using Single Sign-On (SSO).
+
+```sh
+ibmcloud login --sso
+```
+{: pre}
+
+### Step 2: Configure the service URL
+{: #backup-recovery-k8s-example-step2}
+
+Set the service URL for your Backup & Recovery instance. For more information about service URLs and how to retrieve them, see [Understanding service-url](#backup-recovery-service-url-explained).
+
+```sh
+ibmcloud backup-recovery config set service-url 'https://<instance-id>.<region>.backup-recovery.cloud.ibm.com/v2'
+```
+{: pre}
+
+Replace `<instance-id>` with your Backup & Recovery instance ID and `<region>` with your IBM Cloud region (for example, `us-east`, `eu-de`, `eu-gb`).
+
+### Step 3: Set the IAM API key
+{: #backup-recovery-k8s-example-step3}
+
+Export your IAM API key as an environment variable for authentication.
+
+```sh
+export BACKUP_RECOVERY_APIKEY=<iam-api-key>
+```
+{: pre}
+
+Replace `<iam-api-key>` with your actual IAM API key.
+
+### Step 4: Create a data source connection
+{: #backup-recovery-k8s-example-step4}
+
+Create a data source connection for your Kubernetes cluster deployment platform. This connection is required to access your Kubernetes cluster and its resources.
+
+**Using CLI:**
+
+```sh
+ibmcloud backup-recovery data-source-connection create \
+  --connection-name "data-source-connection-cli" \
+  --xibm-tenant-id "8x7y9z2a3b/" \
+  --connection-env-type kRoksVpc
+```
+{: pre}
+
+Replace `kRoksVpc` with the appropriate environment type for your cluster (`kRoksVpc`, `kRoksClassic`, `kIksVpc`, or `kIksClassic`).
+
+#### Sample output
+{: #backup-recovery-k8s-example-step4-output}
+
+```text
+connectionId        4521789036542187520
+connectionName      data-source-connection-cli
+registrationToken   eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJjbHVzdGVyX2VuZHBv....
+tenantId            8x7y9z2a3b/
+```
+{: codeblock}
+
+**Important:** Save the `registrationToken` from the output. This token is used in Step 5 when installing the data source connector with the helm command.
+
+**Using Console (Alternative):**
+
+For detailed instructions, see [Creating a data source connection](/docs/backup-recovery?topic=backup-recovery-data-source-connector-iks-roks#data-source-connector-iks-roks-create-data-source-connection).
+
+1. Access the {{site.data.keyword.baas_full_notm}} instance dashboard
+2. Go to **Dashboard** > **System** > **Data Source Connections**
+3. Check whether an existing connection is available for your deployment platform. If yes, you can use it and skip to Step 5
+4. To create a new connection, click **New Connection**
+5. In the **Create data source connection** wizard:
+   - Select the **Deployment Platform** that matches your cluster (for example, ROKS VPC, IKS VPC, ROKS classic, IKS classic)
+   - Click **Create**
+
+After creating the connection, record the `connectionId` for use in Step 7 and the `registrationToken` for use in Step 5.
+
+### Step 5: Install the data source connector
+{: #backup-recovery-k8s-example-step5}
+
+Install the data source connector on your Kubernetes cluster. For detailed instructions, see [Creating a data source connection](/docs/backup-recovery?topic=backup-recovery-data-source-connector-iks-roks#data-source-connector-iks-roks-create-data-source-connection).
+
+### Step 6: Create a bearer token for Kubernetes cluster
+{: #backup-recovery-k8s-example-step6}
+
+Create a bearer token that will be used as the `clientPrivateKey` value during cluster registration. For detailed instructions, see [How to create a bearer token for a Kubernetes or OpenShift cluster](/docs/backup-recovery?topic=backup-recovery-data-source-connector-iks-roks#data-source-connector-iks-roks-create-bearer-token-cluster).
+
+Save the output token value. This is used as the `clientPrivateKey` parameter in Step 8 when registering the Kubernetes cluster.
+
+### Step 7: Identify the data source connection
+{: #backup-recovery-k8s-example-step7}
+
+Retrieve the data source connection details by filtering by connection name. This connection is used for Kubernetes cluster registration.
+
+```sh
+ibmcloud backup-recovery data-source-connection list \
+  --connection-names "<your_connection_name>" \
+  --xibm-tenant-id '<your_tenant_id>' \
+  --output json
+```
+{: pre}
+
+#### Sample output
+{: #backup-recovery-k8s-example-step7-output}
+
+```json
+{
+  "connections": [
+    {
+      "connectionId": "9876543210987654321",
+      "connectionName": "roks-vpc-connection",
+      "connectionEnvType": "kRoksVpc",
+      "connectorIds": ["5432109876543210"],
+      "tenantId": "abc123xyz/",
+      "connectivityStatus": {
+        "isConnected": true
+      }
+    }
+  ]
+}
+```
+{: codeblock}
+
+From the output, locate and record the `connectionId` value. This ID is used in Step 8 when registering the Kubernetes cluster. In this example, the connection ID is:
+
+* **Connection ID:** `9876543210987654321`
+
+### Step 8: Register the Kubernetes cluster
+{: #backup-recovery-k8s-example-step8}
+
+Register the Kubernetes (ROKS) cluster as a protection source. This step deploys the Velero components and {{site.data.keyword.baas_full}} data mover into the cluster.
+
+Before running the registration command, retrieve your cluster's API endpoint. For detailed instructions, see [How to get the Kubernetes or OpenShift cluster endpoint](/docs/backup-recovery?topic=backup-recovery-data-source-connector-iks-roks#how-to-get-iks-roks-endpoint).
+
+Now register the cluster by using the connection ID from Step 7, the bearer token from Step 6, and the cluster endpoint:
+
+```sh
+ibmcloud backup-recovery protection-source register \
+  --xibm-tenant-id "<your_tenant_id>" \
+  --environment "kKubernetes" \
+  --name "test-registration-new" \
+  --data-source-connection-id "connectionId_from_step_5" \
+  --kubernetes-params '{
+    "endpoint": "cluster_endpoint_from_ibm_cloud_console",
+    "clientPrivateKey": "<bearer_token_from_step_4>",
+    "kubernetesDistribution": "kROKS",
+    "datamoverServiceType": "kHostPort"
+  }' \
+  --output json
+```
+{: pre}
+
+Replace `<bearer_token_from_step_6>` with the actual bearer token value you retrieved in Step 6.
+
+#### Sample output
+{: #backup-recovery-k8s-example-step8-output}
+
+```json
+{
+  "id": 67565,
+  "environment": "kKubernetes",
+  "authenticationStatus": "Pending",
+  "registrationTimeMsecs": 1775647251544,
+  "sourceInfo": {
+    "name": "https://c102.private.eu-es.containers.cloud.ibm.com:30339",
+    "objectType": "kCluster",
+    "uuid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
+  }
+}
+```
+{: codeblock}
+
+### Step 9: (Optional) Verify agent deployment in the cluster
+{: #backup-recovery-k8s-example-step9}
+
+Confirm that the backup agents are running.
+
+```sh
+kubectl get ns | grep brs
+```
+{: pre}
+
+#### Sample output
+{: #backup-recovery-k8s-example-step9-output1}
+
+```text
+brs-backup-agent-6b094462-26aa-4346-95bf-09d2409520d5   Active   2m
+ibm-brs-dsc                                           Active   6d
+```
+{: codeblock}
+
+```sh
+kubectl get all -n brs-backup-agent-6b094462-26aa-4346-95bf-09d2409520d5
+```
+{: pre}
+
+#### Sample output
+{: #backup-recovery-k8s-example-step9-output2}
+
+```text
+pod/cohesity-dm-26mlb       1/1 Running
+pod/cohesity-dm-5c9r8       1/1 Running
+pod/velero-7b5b677f7c-qfphn 1/1 Running
+daemonset.apps/cohesity-dm  3/3 Ready
+deployment.apps/velero     1/1 Ready
+```
+{: codeblock}
+
+Expected components include:
+
+* DaemonSet pods
+* Deployment
+
+### Step 10: Create a protection policy
+{: #backup-recovery-k8s-example-step10}
+
+Create a backup policy with a daily incremental schedule and a two-week retention period.
+
+```sh
+ibmcloud backup-recovery protection-policy create \
+  --xibm-tenant-id "<your_tenant_id>" \
+  --name "test-backup-policy-2" \
+  --backup-policy \
+'{
+  "regular": {
+    "incremental": {
+      "schedule": {
+        "daySchedule": {
+          "frequency": 1
+        },
+        "unit": "Days"
+      }
+    },
+    "retention": {
+      "duration": 2,
+      "unit": "Weeks"
+    },
+    "primaryBackupTarget": {
+      "useDefaultBackupTarget": true
+    }
+  }
+}' \
+  --retry-options \
+'{
+  "retries": 3,
+  "retryIntervalMins": 5
+}' \
+  --output json
+```
+{: pre}
+
+#### Sample output
+{: #backup-recovery-k8s-example-step10-output}
+
+```json
+{
+  "id": "1234567890123456:9876543210987:7654321",
+  "name": "test-backup-policy-2",
+  "backupPolicy": {
+    "regular": {
+      "incremental": {
+        "schedule": {
+          "unit": "Days",
+          "daySchedule": { "frequency": 1 }
+        }
+      },
+      "retention": {
+        "unit": "Weeks",
+        "duration": 2
+      }
+    }
+  }
+}
+```
+{: codeblock}
+
+From the output, locate and record the policy `id` value. This ID is used in Step 13 when creating the protection group. In this example, the policy ID is:
+
+* **Policy ID:** `1234567890123456:9876543210987:7654321`
+
+### Step 11: Verify protection policies
+{: #backup-recovery-k8s-example-step11}
+
+```sh
+ibmcloud backup-recovery protection-policy list \
+  --xibm-tenant-id "<your_tenant_id>" \
+  --output json
+```
+{: pre}
+
+#### Sample output
+{: #backup-recovery-k8s-example-step11-output}
+
+```json
+{
+  "policies": [
+    {
+      "id": "1234567890123456:9876543210987:7654321",
+      "name": "test-backup-policy-2"
+    },
+    {
+      "id": "1234567890123456:9876543210987:1111111",
+      "name": "Basic"
+    }
+  ]
+}
+```
+{: codeblock}
+
+### Step 12: List protection sources
+{: #backup-recovery-k8s-example-step12}
+
+List Kubernetes objects (namespaces, PVCs, labels) available for protection.
+
+```sh
+ibmcloud backup-recovery protection-source list \
+  --xibm-tenant-id "<your_tenant_id>" \
+  --output json
+```
+{: pre}
+
+#### Sample output
+{: #backup-recovery-k8s-example-step12-output}
+
+```json
+{
+  "protectionSources": [
+    {
+      "protectionSource": {
+        "id": 67598,
+        "name": "roks-419-reg",
+        "environment": "kKubernetes",
+        "type": "kNamespace"
+      }
+    }
+  ]
+}
+```
+{: codeblock}
+
+From the output, identify the Kubernetes objects (namespaces, PVCs, and so on) you want to protect and record their `id` values. These IDs are used in Step 13 when creating the protection group. In this example, the namespace object ID is:
+
+* **Object ID:** `67598`
+
+### Step 13: Create a protection group
+{: #backup-recovery-k8s-example-step13}
+
+Associate Kubernetes objects with the protection policy.
+
+```sh
+ibmcloud backup-recovery protection-group create \
+  --xibm-tenant-id "<your_tenant_id>" \
+  --name "test2-protection-group" \
+  --description "Protection group for test-registration cluster" \
+  --policy-id "1234567890123456:9876543210987:7654321" \
+  --environment "kKubernetes" \
+  --priority "kMedium" \
+  --qos-policy "kBackupHDD" \
+  --kubernetes-params '{
+    "objects": [
+      { "id": 67598, "backupOnlyPvc": false }
+    ],
+    "leverageCSISnapshot": false,
+    "nonSnapshotBackup": true
+  }' \
+  --output json
+```
+{: pre}
+
+#### Sample output
+{: #backup-recovery-k8s-example-step13-output}
+
+```json
+{
+  "id": "5555666677778888:1122334455667:8899000",
+  "name": "test2-protection-group",
+  "policyId": "1234567890123456:9876543210987:7654321",
+  "environment": "kKubernetes",
+  "priority": "kMedium"
+}
+```
+{: codeblock}
+
+From the output, locate and record the protection group `id` value. This ID is used in Step 14 to trigger backup runs and in Step 15 to monitor them. In this example, the protection group ID is:
+
+* **Protection Group ID:** `5555666677778888:1122334455667:8899000`
+
+### Step 14: Trigger a backup run
+{: #backup-recovery-k8s-example-step14}
+
+Start an on-demand full backup.
+
+```sh
+ibmcloud backup-recovery protection-group-run create \
+  --id "5555666677778888:1122334455667:8899000" \
+  --xibm-tenant-id "<your_tenant_id>" \
+  --run-type "kFull" \
+  --output json
+```
+{: pre}
+
+#### Sample output
+{: #backup-recovery-k8s-example-step14-output}
+
+```json
+{
+  "protectionGroupId": "5555666677778888:1122334455667:8899000",
+  "runType": "kFull",
+  "status": "Accepted"
+}
+```
+{: codeblock}
+
+### Step 15: Monitor backup runs
+{: #backup-recovery-k8s-example-step15}
+
+```sh
+ibmcloud backup-recovery protection-group-run list \
+  --id "5555666677778888:1122334455667:8899000" \
+  --xibm-tenant-id "<your_tenant_id>" \
+  --output json
+```
+{: pre}
+
+#### Sample output
+{: #backup-recovery-k8s-example-step15-output}
+
+```json
+{
+  "runs": [
+    {
+      "runType": "kFull",
+      "status": "kSuccess",
+      "startTimeUsecs": 1775642489148017
+    }
+  ]
+}
+```
+{: codeblock}
+
+Detailed view including object-level status:
+
+```sh
+ibmcloud backup-recovery protection-group-run list \
+  --id "5555666677778888:1122334455667:8899000" \
+  --xibm-tenant-id "<your_tenant_id>" \
+  --include-object-details=true \
+  --exclude-non-restorable-runs=true \
+  --num-runs 10 \
+  --output json
+```
+{: pre}
+
+### Step 16: Recover namespaces to the same cluster
+{: #backup-recovery-k8s-example-step16}
+
+```sh
+ibmcloud backup-recovery recovery create \
+  --xibm-tenant-id "<your_tenant_id>" \
+  --name "cli-test-recovery" \
+  --snapshot-environment "kKubernetes" \
+  --kubernetes-params '{
+    "recoveryAction": "RecoverNamespaces",
+    "recoverNamespaceParams": {
+      "targetEnvironment": "kKubernetes",
+      "kubernetesTargetParams": {
+        "objects": [
+          { "snapshotId": "<snapshotId>" }
+        ],
+        "renameRecoveredNamespacesParams": {
+          "prefix": "copy2"
+        },
+        "recoveryTargetConfig": {
+          "recoverToNewSource": false
+        }
+      }
+    }
+  }' \
+  --output json
+```
+{: pre}
+
+#### Sample output
+{: #backup-recovery-k8s-example-step16-output}
+
+```json
+{
+  "id": 2238894,
+  "name": "cli-test-recovery",
+  "status": "Accepted",
+  "recoveryAction": "RecoverNamespaces"
+}
+```
+{: codeblock}
+
+### Step 17: Recover namespaces to a different cluster
+{: #backup-recovery-k8s-example-step17}
+
+```sh
+ibmcloud backup-recovery recovery create \
+  --xibm-tenant-id "<your_tenant_id>" \
+  --name "cli-test-recovery-new-source" \
+  --snapshot-environment "kKubernetes" \
+  --kubernetes-params '{
+    "recoveryAction": "RecoverNamespaces",
+    "recoverNamespaceParams": {
+      "targetEnvironment": "kKubernetes",
+      "kubernetesTargetParams": {
+        "objects": [
+          { "snapshotId": "<snapshotId>" }
+        ],
+        "skipClusterCompatibilityCheck": true,
+        "renameRecoveredNamespacesParams": {
+          "prefix": "copy2"
+        },
+        "recoveryTargetConfig": {
+          "recoverToNewSource": true,
+          "newSourceConfig": {
+            "source": {
+              "id": 66974,
+              "name": "https://c106.private.useast.containers.cloud.ibm.com:31561"
+            }
+          }
+        }
+      }
+    }
+  }' \
+  --output json
+```
+{: pre}
+
+#### Sample output
+{: #backup-recovery-k8s-example-step17-output}
+
+```json
+{
+  "id": 2238942,
+  "name": "cli-test-recovery-new-source",
+  "status": "Accepted"
+}
+```
+{: codeblock}
+
+### Step 18: Cleanup (unregister the protection source) - Optional
+{: #backup-recovery-k8s-example-step18}
+
+If you want to clean up and remove the protection source, follow these steps in order:
+
+**1. Delete the protection group:**
+
+```sh
+ibmcloud backup-recovery protection-group delete \
+  --id "5555666677778888:1122334455667:8899000" \
+  --xibm-tenant-id "<your_tenant_id>"
+```
+{: pre}
+
+**2. Delete the protection policy (optional):**
 
 ```sh
 ibmcloud backup-recovery protection-policy delete \
+  --id "1234567890123456:9876543210987:7654321" \
+  --xibm-tenant-id "<your_tenant_id>"
+```
+{: pre}
+
+**3. Unregister the cluster:**
+
+```sh
+ibmcloud backup-recovery protection-source registration-delete \
+  --id 67565 \
+  --xibm-tenant-id "<your_tenant_id>"
+```
+{: pre}
+
+#### Sample output
+{: #backup-recovery-k8s-example-step18-output}
+
+```text
+Are you sure you want to delete this registration? [y/N]: y
+Registration deleted successfully
+```
+{: codeblock}
+
+**4. Delete the data source connection:**
+
+```sh
+ibmcloud backup-recovery data-source-connection delete \
+  --connection-id "4521789036542187520" \
+  --xibm-tenant-id "<your_tenant_id>" \
+  --force
+```
+{: pre}
+
+**Alternative - Using Console:**
+
+If you prefer to use the console:
+1. Navigate to your Backup & Recovery instance
+2. Go to **Data Protection** > **Data Source Connections**
+3. Select the connection and delete it
+
+This completes the cleanup process. All backup data and snapshots that are associated with the protection group will be retained according to the retention policy unless explicitly deleted.
+
+## Management console commands
+{: #backup-recovery-console-resources-cli}
+
+Commands for Management Console resources.
+
+```sh
+ibmcloud backup-recovery management-console --help
+```
+
+### `ibmcloud backup-recovery management-console resources-list`
+{: #backup-recovery-cli-console-resources-list-command}
+
+Get different kinds of resources available that are discovered on Management Console. These values can be used for filtering options.
+
+```sh
+ibmcloud backup-recovery management-console resources-list --resource-type RESOURCE-TYPE
+```
+
+#### Command options
+{: #backup-recovery-console-resources-list-cli-options}
+
+`--resource-type` (string)
+:   Required. Specifies the type of the resource. Allowable values are: Policies, ProtectionGroups, RegisteredSources, MessageCodeMappings.
+
+#### Example
+{: #backup-recovery-console-resources-list-examples}
+
+```sh
+ ibmcloud backup-recovery management-console resources-list \
+    --resource-type Policies
+```
+{: pre}
+
+### `ibmcloud backup-recovery management-console components-get`
+{: #backup-recovery-cli-console-components-get-command}
+
+Get information about a Report component.
+
+```sh
+ibmcloud backup-recovery management-console components-get --id ID
+```
+
+#### Command options
+{: #backup-recovery-console-components-get-cli-options}
+
+`--id` (string)
+:   Specifies the id of the report component. Required.
+
+#### Example
+{: #backup-recovery-console-components-get-examples}
+
+```sh
+ibmcloud backup-recovery management-console components-get \
+    --id exampleString
+```
+{: pre}
+
+### `ibmcloud backup-recovery management-console components-list`
+{: #backup-recovery-cli-console-components-list-command}
+
+Fetches a list of all report components accessible by the logged in user.
+
+```sh
+ibmcloud backup-recovery management-console components-list [--ids IDS]
+```
+
+#### Command options
+{: #backup-recovery-console-components-list-cli-options}
+
+`--ids` ([]string)
+:   Specifies the ids of the report component to fetch.
+
+#### Example
+{: #backup-recovery-console-components-list-examples}
+
+```sh
+ibmcloud backup-recovery management-console components-list \
+    --ids exampleString,anotherTestString
+```
+{: pre}
+
+### `ibmcloud backup-recovery management-console components-preview`
+{: #backup-recovery-cli-console-components-get-preview-command}
+
+Get preview for a component specified by Id.
+
+```sh
+ibmcloud backup-recovery management-console components-preview --id ID [--filters FILTERS | @FILTERS-FILE] [--limit (LIMIT | @LIMIT-FILE) | --limit-from LIMIT-FROM --limit-size LIMIT-SIZE] [--sort SORT | @SORT-FILE] [--timezone TIMEZONE]
+```
+
+#### Command options
+{: #backup-recovery-console-components-get-preview-cli-options}
+
+`--id` (string)
+:   Specifies the id of the component. Required.
+
+`--filters` (string)
+:   Specifies list of global filters that are applicable to given components in the report. It should be a JSON string or a path to a JSON file.
+
+`--limit` (string)
+:   Specifies the parameters to limit the resulting dataset. It should be a JSON string or a path to a JSON file.
+
+`--limit-from` (int)
+:   Specifies the offset to which the resulting data will be skipped before applying the size parameter. For example, if dataset size is 10 objects, from=2 and size=5, then from 10 objects only 5 objects are returned starting from offset 2 i.e., 2 to 7. If not specified, then none of the objects are skipped.
+
+`--limit-size` (int)
+:   Specifies the number of objects to be returned from the offset specified. The minimum value is 1.
+
+`--sort` (string)
+:   Specifies the sorting (ordering) parameters to be applied to the resulting data. It should be a JSON string or a path to a JSON file.
+
+`--timezone` (string)
+:   Specifies the time zone of the user. If nil, defaults to UTC. The time that is specified should be a location name in the IANA time zone database, for example, 'America/Los_Angeles'.
+
+#### Example
+{: #backup-recovery-console-components-get-preview-examples}
+
+```sh
+ibmcloud backup-recovery management-console components-preview \
     --id exampleString \
-    --xibm-tenant-id tenantId
+    --filters '[{"attribute": "exampleString", "filterType": "In", "inFilterParams": {"attributeDataType": "Bool", "attributeLabels": ["exampleString","anotherTestString"], "boolFilterValues": [true,false], "int32FilterValues": [38,39], "int64FilterValues": [26,27], "stringFilterValues": ["exampleString","anotherTestString"]}, "rangeFilterParams": {"lowerBound": 26, "upperBound": 26}, "systemsFilterParams": {"systemIds": ["exampleString","anotherTestString"], "systemNames": ["exampleString","anotherTestString"]}, "timeRangeFilterParams": {"dateRange": "Last1Hour", "durationHours": 26, "lowerBound": 26, "upperBound": 26}}]' \
+    --limit '{"from": 38, "size": 1}' \
+    --sort '[{"attribute": "exampleString", "desc": true}]' \
+    --timezone exampleString
+```
+{: pre}
+
+### `ibmcloud backup-recovery management-console report-type`
+{: #backup-recovery-cli-management-console-report-type-command}
+
+Fetches list of properties of a report type.
+
+```sh
+  ibmcloud backup-recovery management-console report-type --report-type REPORT-TYPE
+```
+
+#### Command options
+{: #backup-recovery-management-console-report-type-cli-options}
+
+`--report-type` (string)
+:   Required. Specifies the report type. Allowable values are: Failures, ProtectedUnprotectedObjects, ProtectedObjects, ProtectionActivity, ProtectionGroupSummary, ProtectionRuns, ProtectionRunsTrend, Recovery.
+
+#### Example
+{: #backup-recovery-management-console-report-type-examples}
+
+```sh
+  ibmcloud backup-recovery management-console report-type \
+    --report-type Failures
+```
+{: pre}
+
+### `ibmcloud backup-recovery management-console export-report`
+{: #backup-recovery-cli-management-console-export-report-command}
+
+Export a configured report.
+
+```sh
+  ibmcloud backup-recovery management-console export-report --id ID [--async=ASYNC] [--filters FILTERS | @FILTERS-FILE] [--layout LAYOUT] [--report-format REPORT-FORMAT] [--timezone TIMEZONE]
+```
+
+#### Command options
+{: #backup-recovery-management-console-export-report-cli-options}
+
+`--async` (boolean)
+:   Specifies whether the report should be generated asynchronously.
+
+`--filters` (string)
+:   Specifies a list of global filters that are applicable to given components in the report. It should be a JSON string or a path to a JSON file.
+
+`--id` (string)
+:   Required. Specifies the id of the report.
+
+`--layout` (string)
+:   The layout of the report that needs to be exported.
+
+`--output-file` (string)
+:   Filename/path to write the resulting output to.
+
+`--report-format` (string)
+:   The format in which the report needs to be exported. Allowable values are: XLS, CSV.
+
+`--timezone` (string)
+:   Specifies the time zone of the user. If nil, defaults to UTC. The time that is specified should be a location name in the IANA time zone database, for example, 'America/Los_Angeles'.
+
+#### Example
+{: #backup-recovery-management-console-export-report-examples}
+
+```sh
+  ibmcloud backup-recovery management-console export-report \
+    --id exampleString \
+    --async=true \
+    --filters '[{"attribute": "exampleString", "filterType": "In", "inFilterParams": {"attributeDataType": "Bool", "attributeLabels": ["exampleString","anotherTestString"], "boolFilterValues": [true,false], "int32FilterValues": [38,39], "int64FilterValues": [26,27], "stringFilterValues": ["exampleString","anotherTestString"]}, "rangeFilterParams": {"lowerBound": 26, "upperBound": 26}, "systemsFilterParams": {"systemIds": ["exampleString","anotherTestString"], "systemNames": ["exampleString","anotherTestString"]}, "timeRangeFilterParams": {"dateRange": "Last1Hour", "durationHours": 26, "lowerBound": 26, "upperBound": 26}}]' \
+    --layout exampleString \
+    --report-format XLS \
+    --timezone exampleString \
+    --output-file tempdir/example-output.txt
+```
+{: pre}
+
+### `ibmcloud backup-recovery management-console reports-preview`
+{: #backup-recovery-cli-management-console-reports-preview-command}
+
+Get preview of a configured report.
+
+```sh
+  ibmcloud backup-recovery management-console reports-preview --id ID [--component-ids COMPONENT-IDS] [--filters FILTERS | @FILTERS-FILE] [--timezone TIMEZONE]
+```
+
+#### Command options
+{: #backup-recovery-management-console-reports-preview-cli-options}
+
+`--component-ids` (string)
+:   Specifies a list of components ids to be evaluated for the given report. If not specified, then all the components are evaluated.
+
+`--filters` (string)
+:   Specifies a list of global filters that are applicable to given components in the report. It should be a JSON string or a path to a JSON file.
+
+`--id` (string)
+:   Required. Specifies the id of the report.
+
+`--timezone` (string)
+:   Specifies the time zone of the user. If nil, defaults to UTC. The time specified should be a location name in the IANA time zone database, for example, 'America/Los_Angeles'.
+
+#### Example
+{: #backup-recovery-management-console-reports-preview-examples}
+
+```sh
+  ibmcloud backup-recovery management-console reports-preview \
+    --id exampleString \
+    --component-ids exampleString,anotherTestString \
+    --filters '[{"attribute": "exampleString", "filterType": "In", "inFilterParams": {"attributeDataType": "Bool", "attributeLabels": ["exampleString","anotherTestString"], "boolFilterValues": [true,false], "int32FilterValues": [38,39], "int64FilterValues": [26,27], "stringFilterValues": ["exampleString","anotherTestString"]}, "rangeFilterParams": {"lowerBound": 26, "upperBound": 26}, "systemsFilterParams": {"systemIds": ["exampleString","anotherTestString"], "systemNames": ["exampleString","anotherTestString"]}, "timeRangeFilterParams": {"dateRange": "Last1Hour", "durationHours": 26, "lowerBound": 26, "upperBound": 26}}]' \
+    --timezone exampleString
+```
+{: pre}
+
+### `ibmcloud backup-recovery management-console reports-get`
+{: #backup-recovery-cli-management-console-reports-get-command}
+
+Get a report for a given id.
+
+```sh
+  ibmcloud backup-recovery management-console reports-get --id ID
+```
+
+#### Command options
+{: #backup-recovery-management-console-reports-get-cli-options}
+
+`--id` (string)
+:   Required. Specifies the id of the report.
+
+#### Example
+{: #backup-recovery-management-console-reports-get-examples}
+
+```sh
+  ibmcloud backup-recovery management-console reports-get \
+    --id exampleString
+```
+{: pre}
+
+### `ibmcloud backup-recovery management-console reports-list`
+{: #backup-recovery-cli-management-console-reports-list-command}
+
+Fetches list of all reports accessible by logged in user.
+
+```sh
+  ibmcloud backup-recovery management-console reports-list [--ids IDS] [--user-context USER-CONTEXT]
+```
+
+#### Command options
+{: #backup-recovery-management-console-reports-list-cli-options}
+
+`--ids` (string)
+:   Specifies the ids of reports to fetch.
+
+`--user-context` (string)
+:   Specifies the user context to filter reports. Allowable values are: IBMBaaS.
+
+#### Example
+{: #backup-recovery-management-console-reports-list-examples}
+
+```sh
+  ibmcloud backup-recovery management-console reports-list \
+    --ids exampleString,anotherTestString \
+    --user-context IBMBaaS
+```
+{: pre}
+
+## Object commands
+{: #backup-recovery-object-cli}
+
+### `ibmcloud backup-recovery object-snapshots-list`
+{: #backup-recovery-cli-object-snapshots-list-command}
+
+List the snapshots for a given object.
+
+```sh
+ibmcloud backup-recovery object-snapshots-list --id ID --xibm-tenant-id XIBM-TENANT-ID [--from-time-usecs FROM-TIME-USECS] [--to-time-usecs TO-TIME-USECS] [--run-start-from-time-usecs RUN-START-FROM-TIME-USECS] [--run-start-to-time-usecs RUN-START-TO-TIME-USECS] [--snapshot-actions SNAPSHOT-ACTIONS] [--run-types RUN-TYPES] [--protection-group-ids PROTECTION-GROUP-IDS] [--run-instance-ids RUN-INSTANCE-IDS] [--region-ids REGION-IDS] [--object-action-keys OBJECT-ACTION-KEYS]
+```
+
+
+#### Command options
+{: #backup-recovery-object-snapshots-list-cli-options}
+
+`--id` (int64)
+:   Specifies the id of the Object. Required.
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`--from-time-usecs` (int64)
+:   Specifies the timestamp in the Unix time epoch in microseconds to filter Object's snapshots that were taken after this value.
+
+`--to-time-usecs` (int64)
+:   Specifies the timestamp in the Unix time epoch in microseconds to filter Object's snapshots that were taken before this value.
+
+`--run-start-from-time-usecs` (int64)
+:   Specifies the timestamp in Unix time epoch in microseconds to filter Object's snapshots that were run after this value.
+
+`--run-start-to-time-usecs` (int64)
+:   Specifies the timestamp in the Unix time epoch in microseconds to filter Object's snapshots, which were run before this value.
+
+`--snapshot-actions` ([]string)
+:   Specifies a list of recovery actions. Only snapshots that apply to these actions will be returned.
+
+    Allowable list items are: `RecoverVMs`, `RecoverFiles`, `InstantVolumeMount`, `RecoverVmDisks`, `MountVolumes`, `RecoverVApps`, `RecoverApps`, `RecoverNasVolume`, `RecoverPhysicalVolumes`, `RecoverSystem`, `RecoverSanVolumes`, `RecoverNamespaces`, `RecoverObjects`, `DownloadFilesAndFolders`, `RecoverPublicFolders`, `RecoverVAppTemplates`, `RecoverMailbox`, `RecoverOneDrive`, `RecoverMsTeam`, `RecoverMsGroup`, `RecoverSharePoint`, `ConvertToPst`, `RecoverSfdcRecords`, `DownloadChats`, `RecoverMailboxCSM`, `RecoverOneDriveCSM`, `RecoverSharePointCSM`.
+
+`--run-types` ([]string)
+:   Filter by run type. Only protection runs matching the specified types will be returned. By default, CDP hydration snapshots are not included unless explicitly queried by using this field.
+
+    Allowable list items are: `kRegular`, `kFull`, `kLog`, `kSystem`, `kHydrateCDP`, `kStorageArraySnapshot`.
+
+`--protection-group-ids` ([]string)
+:   If specified, this returns only the snapshots of the specified object ID, which belong to the provided protection group IDs.
+
+`--run-instance-ids` ([]int64)
+:   Filter by a list of run instance IDs. If specified, only snapshots that are created by these protection runs will be returned.
+
+`--region-ids` ([]string)
+:   Filter by a list of region IDs.
+
+`--object-action-keys` ([]string)
+:   Filter by ObjectActionKey, which uniquely represents the protection of an object. An object can be protected in multiple ways but at most once for a given combination of ObjectActionKey. When specified, only snapshots matching the given action keys are returned for the corresponding object.
+
+    Allowable list items are: `kVMware`, `kHyperV`, `kKVM`, `kAcropolis`, `kPhysical`, `kPhysicalFiles`, `kGPFS`, `kElastifile`, `kNetapp`, `kGenericNas`, `kIsilon`, `kFlashBlade`, `kPure`, `kIbmFlashSystem`, `kSQL`, `kExchange`, `kAD`, `kOracle`, `kView`, `kRemoteAdapter`, `kO365`, `kO365PublicFolders`, `kO365Teams`, `kO365Group`, `kO365Exchange`, `kO365OneDrive`, `kO365Sharepoint`, `kKubernetes`, `kCassandra`, `kMongoDB`, `kCouchbase`, `kHdfs`, `kHive`, `kHBase`, `kSAPHANA`, `kUDA`, `kSfdc`, `kO365ExchangeCSM`, `kO365OneDriveCSM`, `kO365SharepointCSM`.
+
+#### Example
+{: #backup-recovery-object-snapshots-list-examples}
+
+```sh
+ibmcloud backup-recovery object-snapshots-list \
+    --id 26 \
+    --xibm-tenant-id tenantId \
+    --from-time-usecs 26 \
+    --to-time-usecs 26 \
+    --run-start-from-time-usecs 26 \
+    --run-start-to-time-usecs 26 \
+    --snapshot-actions RecoverVMs,RecoverFiles,InstantVolumeMount,RecoverVmDisks,MountVolumes,RecoverVApps,RecoverApps,RecoverNasVolume,RecoverPhysicalVolumes,RecoverSystem,RecoverSanVolumes,RecoverNamespaces,RecoverObjects,DownloadFilesAndFolders,RecoverPublicFolders,RecoverVAppTemplates,RecoverMailbox,RecoverOneDrive,RecoverMsTeam,RecoverMsGroup,RecoverSharePoint,ConvertToPst,RecoverSfdcRecords,DownloadChats,RecoverMailboxCSM,RecoverOneDriveCSM,RecoverSharePointCSM \
+    --run-types kRegular,kFull,kLog,kSystem,kHydrateCDP,kStorageArraySnapshot \
+    --protection-group-ids protectionGroupId1 \
+    --run-instance-ids 26,27 \
+    --region-ids regionId1 \
+    --object-action-keys kVMware,kHyperV,kKVM,kAcropolis,kPhysical,kPhysicalFiles,kGPFS,kElastifile,kNetapp,kGenericNas,kIsilon,kFlashBlade,kPure,kIbmFlashSystem,kSQL,kExchange,kAD,kOracle,kView,kRemoteAdapter,kO365,kO365PublicFolders,kO365Teams,kO365Group,kO365Exchange,kO365OneDrive,kO365Sharepoint,kKubernetes,kCassandra,kMongoDB,kCouchbase,kHdfs,kHive,kHBase,kSAPHANA,kUDA,kSfdc,kO365ExchangeCSM,kO365OneDriveCSM,kO365SharepointCSM
 ```
 {: pre}
 
@@ -2836,6 +3121,1363 @@ ibmcloud backup-recovery protection-group-run perform-action \
 ```
 {: pre}
 
+## Protection-policy
+{: #backup-recovery-protection-policy-cli}
+
+Commands for ProtectionPolicy resource.
+
+```sh
+ibmcloud backup-recovery protection-policy --help
+```
+
+
+### `ibmcloud backup-recovery protection-policy list`
+{: #backup-recovery-cli-protection-policy-list-command}
+
+Lists protection policies based on filtering query parameters.
+
+```sh
+ibmcloud backup-recovery protection-policy list --xibm-tenant-id XIBM-TENANT-ID [--request-initiator-type REQUEST-INITIATOR-TYPE] [--ids IDS] [--policy-names POLICY-NAMES] [--types TYPES] [--exclude-linked-policies=EXCLUDE-LINKED-POLICIES] [--include-replicated-policies=INCLUDE-REPLICATED-POLICIES] [--include-stats=INCLUDE-STATS] [--vault-ids VAULT-IDS]
+```
+
+
+#### Command options
+{: #backup-recovery-protection-policy-list-cli-options}
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`--request-initiator-type` (string)
+:   Specifies the type of request from UI, which is used for services like magneto to determine the priority of requests.
+
+    Allowable values are: `UIUser`, `UIAuto`, `Helios`.
+
+`--ids` ([]string)
+:   Filter policies by a list of policy ids.
+
+`--policy-names` ([]string)
+:   Filter policies by a list of policy names.
+
+`--types` ([]string)
+:   Types specifies the policy type of policies to be returned.
+
+    Allowable list items are: `Regular`, `Internal`.
+
+`--exclude-linked-policies` (bool)
+:   If excludeLinkedPolicies is set to true, then only local policies that are created on the cluster will be returned. The result excludes all linked policies that are created from policy templates.
+
+`--include-replicated-policies` (bool)
+:   If includeReplicatedPolicies is set to true, then response also contains replicated policies. By default, replication policies are not included in the response.
+
+`--include-stats` (bool)
+:   If includeStats is set to true, then response returns a number of protection groups and objects. By default, the protection stats are not included in the response.
+
+`--vault-ids` ([]int64)
+:   Filter by a list of Vault ids. Policies archiving to any of the specified vaults will be returned.
+
+#### Example
+{: #backup-recovery-protection-policy-list-examples}
+
+```sh
+ibmcloud backup-recovery protection-policy list \
+    --xibm-tenant-id tenantId \
+    --request-initiator-type UIUser \
+    --ids policyId1 \
+    --policy-names policyName1 \
+    --types Regular,Internal \
+    --exclude-linked-policies=true \
+    --include-replicated-policies=true \
+    --include-stats=true \
+    --vault-ids 26,27
+```
+{: pre}
+
+### `ibmcloud backup-recovery protection-policy create`
+{: #backup-recovery-cli-protection-policy-create-command}
+
+Create the Protection Policy and returns the newly created policy object.
+
+```sh
+ibmcloud backup-recovery protection-policy create --xibm-tenant-id XIBM-TENANT-ID --name NAME [--backup-policy BACKUP-POLICY | --backup-policy-regular BACKUP-POLICY-REGULAR --backup-policy-log BACKUP-POLICY-LOG --backup-policy-bmr BACKUP-POLICY-BMR --backup-policy-cdp BACKUP-POLICY-CDP --backup-policy-storage-array-snapshot BACKUP-POLICY-STORAGE-ARRAY-SNAPSHOT --backup-policy-run-timeouts BACKUP-POLICY-RUN-TIMEOUTS] [--description DESCRIPTION] [--blackout-window BLACKOUT-WINDOW] [--extended-retention EXTENDED-RETENTION] [--remote-target-policy REMOTE-TARGET-POLICY | --remote-target-policy-replication-targets REMOTE-TARGET-POLICY-REPLICATION-TARGETS --remote-target-policy-archival-targets REMOTE-TARGET-POLICY-ARCHIVAL-TARGETS --remote-target-policy-cloud-spin-targets REMOTE-TARGET-POLICY-CLOUD-SPIN-TARGETS --remote-target-policy-onprem-deploy-targets REMOTE-TARGET-POLICY-ONPREM-DEPLOY-TARGETS --remote-target-policy-rpaas-targets REMOTE-TARGET-POLICY-RPAAS-TARGETS] [--cascaded-targets-config CASCADED-TARGETS-CONFIG] [--retry-options RETRY-OPTIONS | --retry-options-retries RETRY-OPTIONS-RETRIES --retry-options-retry-interval-mins RETRY-OPTIONS-RETRY-INTERVAL-MINS] [--data-lock DATA-LOCK] [--version VERSION] [--is-cbs-enabled=IS-CBS-ENABLED] [--last-modification-time-usecs LAST-MODIFICATION-TIME-USECS] [--template-id TEMPLATE-ID]
+```
+
+
+#### Command options
+{: #backup-recovery-protection-policy-create-cli-options}
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`--name` (string)
+:   Specifies the name of the Protection Policy. Required.
+
+`--backup-policy`
+:   Specifies the backup schedule and retentions of a Protection Policy. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy=@path/to/file.json`.
+
+`--description` (string)
+:   Specifies the description of the Protection Policy.
+
+`--blackout-window`
+:   List of Blackout Windows. If specified, this field defines blackout periods when new Group Runs are not started. If a Group Run has been scheduled but not yet executed and the blackout period starts, the behavior depends on the policy field AbortInBlackoutPeriod.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--blackout-window=@path/to/file.json`.
+
+`--extended-retention`
+:   Specifies more retention policies that should be applied to the backup snapshots. A backup snapshot is retained up to a time that is the maximum of all retention policies that are applicable to it.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--extended-retention=@path/to/file.json`.
+
+`--remote-target-policy`
+:   Specifies the replication, archival, and cloud spin targets of Protection Policy. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy=@path/to/file.json`.
+
+`--cascaded-targets-config`
+:   Specifies the configuration for cascaded replications. Using cascaded replication, replication cluster(Rx) can further replicate and archive the snapshot copies to further targets. It's recommended creating cascaded configuration where protection group is created.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--cascaded-targets-config=@path/to/file.json`.
+
+`--retry-options`
+:   Retry Options of a Protection Policy when a Protection Group run fails. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--retry-options=@path/to/file.json`.
+
+`--data-lock` (string)
+:   This field is now deprecated. Use the DataLockConfig in the backup retention.
+
+    Allowable values are: `Compliance`, `Administrative`.
+
+`--version` (int64)
+:   Specifies the current policy version. Policy version is incremented for optionally supporting new features and differentiating across releases.
+
+`--is-cbs-enabled` (bool)
+:   Specifies true if Calender Based Schedule is supported by the client. The default value is assumed as false for this feature.
+
+`--last-modification-time-usecs` (int64)
+:   Specifies the last time this Policy was updated. If this is passed into a PUT request, then the backend validates that the timestamp passed in matches the time that the policy was actually last modified. If the two timestamps do not match, then the request is rejected with a stale error.
+
+`--template-id` (string)
+:   Specifies the parent policy template id to which the policy is linked to.
+
+`--backup-policy-regular`
+:   Specifies the Incremental and Full policy settings and also the common Retention policy settings.". This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-regular=@path/to/file.json`.
+
+`--backup-policy-log`
+:   Specifies log backup settings for a Protection Group. This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-log=@path/to/file.json`.
+
+`--backup-policy-bmr`
+:   Specifies the BMR schedule in case of physical source protection. This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-bmr=@path/to/file.json`.
+
+`--backup-policy-cdp`
+:   Specifies CDP (Continuous Data Protection) backup settings for a Protection Group. This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-cdp=@path/to/file.json`.
+
+`--backup-policy-storage-array-snapshot`
+:   Specifies storage snapshot management backup settings for a Protection Group. This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-storage-array-snapshot=@path/to/file.json`.
+
+`--backup-policy-run-timeouts`
+:   Specifies the backup timeouts for different type of runs(kFull, kRegular, and so on). This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-run-timeouts=@path/to/file.json`.
+
+`--remote-target-policy-replication-targets`
+:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-replication-targets=@path/to/file.json`.
+
+`--remote-target-policy-archival-targets`
+:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-archival-targets=@path/to/file.json`.
+
+`--remote-target-policy-cloud-spin-targets`
+:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-cloud-spin-targets=@path/to/file.json`.
+
+`--remote-target-policy-onprem-deploy-targets`
+:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-onprem-deploy-targets=@path/to/file.json`.
+
+`--remote-target-policy-rpaas-targets`
+:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-rpaas-targets=@path/to/file.json`.
+
+`--retry-options-retries` (int64)
+:   Specifies the number of times to retry capturing Snapshots before the Protection Group Run fails. This option provides a value for a subfield of the JSON option 'retry-options'. It is mutually exclusive with that option.
+
+    The minimum value is `0`.
+
+`--retry-options-retry-interval-mins` (int64)
+:   Specifies the number of minutes before retrying a failed Protection Group. This option provides a value for a subfield of the JSON option 'retry-options'. It is mutually exclusive with that option.
+
+    The minimum value is `1`.
+
+#### Examples
+{: #backup-recovery-protection-policy-create-examples}
+
+
+
+```sh
+ibmcloud backup-recovery protection-policy create \
+    --xibm-tenant-id tenantId \
+    --name create-protection-policy \
+    --backup-policy '{"regular": {"incremental": {"schedule": {"unit": "Minutes", "minuteSchedule": {"frequency": 1}}}, "full": {"schedule": {"unit": "Days", "daySchedule": {"frequency": 1}}}, "retention": {"unit": "Days", "duration": 1}, "primaryBackupTarget": {"targetType": "Local", "useDefaultBackupTarget": true}}}' \
+    --description 'Protection Policy'
+```
+{: pre}
+
+Alternatively, granular options are available for the subfields of JSON string options:
+```sh
+ibmcloud backup-recovery protection-policy create \
+    --xibm-tenant-id tenantId \
+    --name create-protection-policy \
+    --description 'Protection Policy' \
+    --blackout-window '[blackoutWindow]' \
+    --extended-retention '[extendedRetentionPolicy]' \
+    --cascaded-targets-config '[cascadedTargetConfiguration]' \
+    --data-lock Compliance \
+    --version 38 \
+    --is-cbs-enabled=true \
+    --last-modification-time-usecs 26 \
+    --template-id protection-policy-template \
+    --backup-policy-regular regularBackupPolicy \
+    --backup-policy-log logBackupPolicy \
+    --backup-policy-bmr bmrBackupPolicy \
+    --backup-policy-cdp cdpBackupPolicy \
+    --backup-policy-storage-array-snapshot storageArraySnapshotBackupPolicy \
+    --backup-policy-run-timeouts '[cancellationTimeoutParams]' \
+    --remote-target-policy-replication-targets '[replicationTargetConfiguration]' \
+    --remote-target-policy-archival-targets '[archivalTargetConfiguration]' \
+    --remote-target-policy-cloud-spin-targets '[cloudSpinTargetConfiguration]' \
+    --remote-target-policy-onprem-deploy-targets '[onpremDeployTargetConfiguration]' \
+    --remote-target-policy-rpaas-targets '[rpaasTargetConfiguration]' \
+    --retry-options-retries 0 \
+    --retry-options-retry-interval-mins 1
+```
+{: pre}
+
+### `ibmcloud backup-recovery protection-policy get`
+{: #backup-recovery-cli-protection-policy-get-command}
+
+Returns the Protection Policy details based on provided Policy Id.
+
+```sh
+ibmcloud backup-recovery protection-policy get --id ID --xibm-tenant-id XIBM-TENANT-ID [--request-initiator-type REQUEST-INITIATOR-TYPE]
+```
+
+
+#### Command options
+{: #backup-recovery-protection-policy-get-cli-options}
+
+`--id` (string)
+:   Specifies a unique id of the Protection Policy to return. Required.
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`--request-initiator-type` (string)
+:   Specifies the type of request from UI, which is used for services like magneto to determine the priority of requests.
+
+    Allowable values are: `UIUser`, `UIAuto`, `Helios`.
+
+#### Example
+{: #backup-recovery-protection-policy-get-examples}
+
+```sh
+ibmcloud backup-recovery protection-policy get \
+    --id exampleString \
+    --xibm-tenant-id tenantId \
+    --request-initiator-type UIUser
+```
+{: pre}
+
+### `ibmcloud backup-recovery protection-policy update`
+{: #backup-recovery-cli-protection-policy-update-command}
+
+Specifies the request to update the existing Protection Policy. On successful update, returns the updated policy object.
+
+```sh
+ibmcloud backup-recovery protection-policy update --id ID --xibm-tenant-id XIBM-TENANT-ID --name NAME [--backup-policy BACKUP-POLICY | --backup-policy-regular BACKUP-POLICY-REGULAR --backup-policy-log BACKUP-POLICY-LOG --backup-policy-bmr BACKUP-POLICY-BMR --backup-policy-cdp BACKUP-POLICY-CDP --backup-policy-storage-array-snapshot BACKUP-POLICY-STORAGE-ARRAY-SNAPSHOT --backup-policy-run-timeouts BACKUP-POLICY-RUN-TIMEOUTS] [--description DESCRIPTION] [--blackout-window BLACKOUT-WINDOW] [--extended-retention EXTENDED-RETENTION] [--remote-target-policy REMOTE-TARGET-POLICY | --remote-target-policy-replication-targets REMOTE-TARGET-POLICY-REPLICATION-TARGETS --remote-target-policy-archival-targets REMOTE-TARGET-POLICY-ARCHIVAL-TARGETS --remote-target-policy-cloud-spin-targets REMOTE-TARGET-POLICY-CLOUD-SPIN-TARGETS --remote-target-policy-onprem-deploy-targets REMOTE-TARGET-POLICY-ONPREM-DEPLOY-TARGETS --remote-target-policy-rpaas-targets REMOTE-TARGET-POLICY-RPAAS-TARGETS] [--cascaded-targets-config CASCADED-TARGETS-CONFIG] [--retry-options RETRY-OPTIONS | --retry-options-retries RETRY-OPTIONS-RETRIES --retry-options-retry-interval-mins RETRY-OPTIONS-RETRY-INTERVAL-MINS] [--data-lock DATA-LOCK] [--version VERSION] [--is-cbs-enabled=IS-CBS-ENABLED] [--last-modification-time-usecs LAST-MODIFICATION-TIME-USECS] [--template-id TEMPLATE-ID]
+```
+
+
+#### Command options
+{: #backup-recovery-protection-policy-update-cli-options}
+
+`--id` (string)
+:   Specifies a unique id of the Protection Policy to update. Required.
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`--name` (string)
+:   Specifies the name of the Protection Policy. Required.
+
+`--backup-policy`
+:   Specifies the backup schedule and retentions of a Protection Policy. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy=@path/to/file.json`.
+
+`--description` (string)
+:   Specifies the description of the Protection Policy.
+
+`--blackout-window`
+:   List of Blackout Windows. If specified, this field defines blackout periods when new Group Runs are not started. If a Group Run has been scheduled but not yet executed and the blackout period starts, the behavior depends on the policy field AbortInBlackoutPeriod.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--blackout-window=@path/to/file.json`.
+
+`--extended-retention`
+:   Specifies more retention policies that should be applied to the backup snapshots. A backup snapshot is retained up to a time that is the maximum of all retention policies that are applicable to it.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--extended-retention=@path/to/file.json`.
+
+`--remote-target-policy`
+:   Specifies the replication, archival, and cloud spin targets of Protection Policy. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy=@path/to/file.json`.
+
+`--cascaded-targets-config`
+:   Specifies the configuration for cascaded replications. Using cascaded replication, replication cluster(Rx) can further replicate and archive the snapshot copies to further targets. It's recommended creating cascaded configuration where protection group is created.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--cascaded-targets-config=@path/to/file.json`.
+
+`--retry-options`
+:   Retry Options of a Protection Policy when a Protection Group run fails. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--retry-options=@path/to/file.json`.
+
+`--data-lock` (string)
+:   This field is now deprecated. Use the DataLockConfig in the backup retention.
+
+    Allowable values are: `Compliance`, `Administrative`.
+
+`--version` (int64)
+:   Specifies the current policy version. Policy version is incremented for optionally supporting new features and differentiating across releases.
+
+`--is-cbs-enabled` (bool)
+:   Specifies true if Calender Based Schedule is supported by the client. The default value is assumed as false for this feature.
+
+`--last-modification-time-usecs` (int64)
+:   Specifies the last time this Policy was updated. If this is passed into a PUT request, then the backend validates that the timestamp passed in matches the time that the policy was actually last modified. If the two timestamps do not match, then the request is rejected with a stale error.
+
+`--template-id` (string)
+:   Specifies the parent policy template id to which the policy is linked to.
+
+`--backup-policy-regular`
+:   Specifies the Incremental and Full policy settings and also the common Retention policy settings.". This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-regular=@path/to/file.json`.
+
+`--backup-policy-log`
+:   Specifies log backup settings for a Protection Group. This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-log=@path/to/file.json`.
+
+`--backup-policy-bmr`
+:   Specifies the BMR schedule in case of physical source protection. This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-bmr=@path/to/file.json`.
+
+`--backup-policy-cdp`
+:   Specifies CDP (Continuous Data Protection) backup settings for a Protection Group. This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-cdp=@path/to/file.json`.
+
+`--backup-policy-storage-array-snapshot`
+:   Specifies storage snapshot management backup settings for a Protection Group. This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-storage-array-snapshot=@path/to/file.json`.
+
+`--backup-policy-run-timeouts`
+:   Specifies the backup timeouts for different type of runs(kFull, kRegular, etc.). This option provides a value for a subfield of the JSON option 'backup-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--backup-policy-run-timeouts=@path/to/file.json`.
+
+`--remote-target-policy-replication-targets`
+:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-replication-targets=@path/to/file.json`.
+
+`--remote-target-policy-archival-targets`
+:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-archival-targets=@path/to/file.json`.
+
+`--remote-target-policy-cloud-spin-targets`
+:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-cloud-spin-targets=@path/to/file.json`.
+
+`--remote-target-policy-onprem-deploy-targets`
+:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-onprem-deploy-targets=@path/to/file.json`.
+
+`--remote-target-policy-rpaas-targets`
+:   This option provides a value for a subfield of the JSON option 'remote-target-policy'. It is mutually exclusive with that option.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--remote-target-policy-rpaas-targets=@path/to/file.json`.
+
+`--retry-options-retries` (int64)
+:   Specifies the number of times to retry capturing Snapshots before the Protection Group Run fails. This option provides a value for a subfield of the JSON option 'retry-options'. It is mutually exclusive with that option.
+
+    The minimum value is `0`.
+
+`--retry-options-retry-interval-mins` (int64)
+:   Specifies the number of minutes before retrying a failed Protection Group. This option provides a value for a subfield of the JSON option 'retry-options'. It is mutually exclusive with that option.
+
+    The minimum value is `1`.
+
+#### Examples
+{: #backup-recovery-protection-policy-update-examples}
+
+```sh
+ibmcloud backup-recovery protection-policy update \
+    --id exampleString \
+    --xibm-tenant-id tenantId \
+    --name update-protection-policy \
+    --backup-policy '{"regular": {"incremental": {"schedule": {"unit": "Minutes", "minuteSchedule": {"frequency": 1}, "hourSchedule": {"frequency": 1}, "daySchedule": {"frequency": 1}, "weekSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]}, "monthSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "weekOfMonth": "First", "dayOfMonth": 10}, "yearSchedule": {"dayOfYear": "First"}}}, "full": {"schedule": {"unit": "Days", "daySchedule": {"frequency": 1}, "weekSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]}, "monthSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "weekOfMonth": "First", "dayOfMonth": 10}, "yearSchedule": {"dayOfYear": "First"}}}, "fullBackups": [{"schedule": {"unit": "Days", "daySchedule": {"frequency": 1}, "weekSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]}, "monthSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "weekOfMonth": "First", "dayOfMonth": 10}, "yearSchedule": {"dayOfYear": "First"}}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}}], "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "primaryBackupTarget": {"targetType": "Local", "archivalTargetSettings": {"targetId": 26, "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}}, "useDefaultBackupTarget": true}}, "log": {"schedule": {"unit": "Minutes", "minuteSchedule": {"frequency": 1}, "hourSchedule": {"frequency": 1}}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}}, "bmr": {"schedule": {"unit": "Days", "daySchedule": {"frequency": 1}, "weekSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]}, "monthSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "weekOfMonth": "First", "dayOfMonth": 10}, "yearSchedule": {"dayOfYear": "First"}}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}}, "cdp": {"retention": {"unit": "Minutes", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}}, "storageArraySnapshot": {"schedule": {"unit": "Minutes", "minuteSchedule": {"frequency": 1}, "hourSchedule": {"frequency": 1}, "daySchedule": {"frequency": 1}, "weekSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]}, "monthSchedule": {"dayOfWeek": ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], "weekOfMonth": "First", "dayOfMonth": 10}, "yearSchedule": {"dayOfYear": "First"}}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}}, "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}]}' \
+    --description 'Protection Policy' \
+    --blackout-window '[{"day": "Sunday", "startTime": {"hour": 1, "minute": 15, "timeZone": "America/Los_Angeles"}, "endTime": {"hour": 1, "minute": 15, "timeZone": "America/Los_Angeles"}, "configId": "Config-Id"}]' \
+    --extended-retention '[{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]' \
+    --remote-target-policy '{"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}' \
+    --cascaded-targets-config '[{"sourceClusterId": 26, "remoteTargets": {"replicationTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "awsTargetConfig": {"region": 26, "sourceId": 26}, "azureTargetConfig": {"resourceGroup": 26, "sourceId": 26}, "targetType": "RemoteCluster", "remoteTargetConfig": {"clusterId": 26}}], "archivalTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "tierSettings": {"awsTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAmazonS3Standard"}]}, "azureTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kAzureTierHot"}]}, "cloudPlatform": "AWS", "googleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kGoogleStandard"}]}, "oracleTiering": {"tiers": [{"moveAfterUnit": "Days", "moveAfter": 26, "tierType": "kOracleTierStandard"}]}}, "extendedRetention": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "runType": "Regular", "configId": "Config-Id"}]}], "cloudSpinTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "target": {"awsParams": {"customTagList": [{"key": "custom-tag-key", "value": "custom-tag-value"}], "region": 3, "subnetId": 26, "vpcId": 26}, "azureParams": {"availabilitySetId": 26, "networkResourceGroupId": 26, "resourceGroupId": 26, "storageAccountId": 26, "storageContainerId": 26, "storageResourceGroupId": 26, "tempVmResourceGroupId": 26, "tempVmStorageAccountId": 26, "tempVmStorageContainerId": 26, "tempVmSubnetId": 26, "tempVmVirtualNetworkId": 26}, "id": 2}}], "onpremDeployTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "params": {"id": 4}}], "rpaasTargets": [{"schedule": {"unit": "Runs", "frequency": 3}, "retention": {"unit": "Days", "duration": 1, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "copyOnRunSuccess": true, "configId": "Config-Id", "backupRunType": "Regular", "runTimeouts": [{"timeoutMins": 26, "backupType": "kRegular"}], "logRetention": {"unit": "Days", "duration": 0, "dataLockConfig": {"mode": "Compliance", "unit": "Days", "duration": 1, "enableWormOnExternalTarget": true}}, "targetId": 5, "targetType": "Tape"}]}}]' \
+    --retry-options '{"retries": 0, "retryIntervalMins": 1}' \
+    --data-lock Compliance \
+    --version 38 \
+    --is-cbs-enabled=true \
+    --last-modification-time-usecs 26 \
+    --template-id protection-policy-template
+```
+{: pre}
+
+Alternatively, granular options are available for the subfields of JSON string options:
+```sh
+ibmcloud backup-recovery protection-policy update \
+    --id exampleString \
+    --xibm-tenant-id tenantId \
+    --name update-protection-policy \
+    --description 'Protection Policy' \
+    --blackout-window '[blackoutWindow]' \
+    --extended-retention '[extendedRetentionPolicy]' \
+    --cascaded-targets-config '[cascadedTargetConfiguration]' \
+    --data-lock Compliance \
+    --version 38 \
+    --is-cbs-enabled=true \
+    --last-modification-time-usecs 26 \
+    --template-id protection-policy-template \
+    --backup-policy-regular regularBackupPolicy \
+    --backup-policy-log logBackupPolicy \
+    --backup-policy-bmr bmrBackupPolicy \
+    --backup-policy-cdp cdpBackupPolicy \
+    --backup-policy-storage-array-snapshot storageArraySnapshotBackupPolicy \
+    --backup-policy-run-timeouts '[cancellationTimeoutParams]' \
+    --remote-target-policy-replication-targets '[replicationTargetConfiguration]' \
+    --remote-target-policy-archival-targets '[archivalTargetConfiguration]' \
+    --remote-target-policy-cloud-spin-targets '[cloudSpinTargetConfiguration]' \
+    --remote-target-policy-onprem-deploy-targets '[onpremDeployTargetConfiguration]' \
+    --remote-target-policy-rpaas-targets '[rpaasTargetConfiguration]' \
+    --retry-options-retries 0 \
+    --retry-options-retry-interval-mins 1
+```
+{: pre}
+
+### `ibmcloud backup-recovery protection-policy delete`
+{: #backup-recovery-cli-protection-policy-delete-command}
+
+Deletes a Protection Policy based on given policy id.
+
+```sh
+ibmcloud backup-recovery protection-policy delete --id ID --xibm-tenant-id XIBM-TENANT-ID [--force]
+```
+
+
+#### Command options
+{: #backup-recovery-protection-policy-delete-cli-options}
+
+`--id` (string)
+:   Specifies a unique id of the Protection Policy to delete. Required.
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`--force` (bool)
+:   Force the command to execute.
+
+#### Example
+{: #backup-recovery-protection-policy-delete-examples}
+
+```sh
+ibmcloud backup-recovery protection-policy delete \
+    --id exampleString \
+    --xibm-tenant-id tenantId
+```
+{: pre}
+
+## Protection-source
+{: #backup-recovery-protection-source-cli}
+
+Commands for ProtectionSource resource.
+
+```sh
+ibmcloud backup-recovery protection-source --help
+```
+
+
+### `ibmcloud backup-recovery protection-source list`
+{: #backup-recovery-cli-protection-source-list-command}
+
+If no parameters are specified, all Protection Sources that are registered on the {{site.data.keyword.baas_full_notm}} Cluster are returned. In addition, an Object subtree gathered from each Source is returned. For example, the {{site.data.keyword.baas_full_notm}} Cluster interrogates a Source VMware vCenter Server and creates a hierarchical Object subtree that mirrors the Inventory tree on vCenter Server. The contents of the Object tree are returned as a "nodes" hierarchy of "protectionSource"s. Specifying parameters can alter the results that are returned.
+
+```sh
+ibmcloud backup-recovery protection-source list --xibm-tenant-id XIBM-TENANT-ID [--exclude-office365-types EXCLUDE-OFFICE365-TYPES] [--get-teams-channels=GET-TEAMS-CHANNELS] [--after-cursor-entity-id AFTER-CURSOR-ENTITY-ID] [--before-cursor-entity-id BEFORE-CURSOR-ENTITY-ID] [--node-id NODE-ID] [--page-size PAGE-SIZE] [--has-valid-mailbox=HAS-VALID-MAILBOX] [--has-valid-onedrive=HAS-VALID-ONEDRIVE] [--is-security-group=IS-SECURITY-GROUP] [--id ID] [--num-levels NUM-LEVELS] [--exclude-types EXCLUDE-TYPES] [--exclude-aws-types EXCLUDE-AWS-TYPES] [--exclude-kubernetes-types EXCLUDE-KUBERNETES-TYPES] [--include-datastores=INCLUDE-DATASTORES] [--include-networks=INCLUDE-NETWORKS] [--include-vm-folders=INCLUDE-VM-FOLDERS] [--include-sfdc-fields=INCLUDE-SFDC-FIELDS] [--include-system-v-apps=INCLUDE-SYSTEM-V-APPS] [--environments ENVIRONMENTS] [--environment ENVIRONMENT] [--include-entity-permission-info=INCLUDE-ENTITY-PERMISSION-INFO] [--sids SIDS] [--include-source-credentials=INCLUDE-SOURCE-CREDENTIALS] [--encryption-key ENCRYPTION-KEY] [--include-object-protection-info=INCLUDE-OBJECT-PROTECTION-INFO] [--prune-non-critical-info=PRUNE-NON-CRITICAL-INFO] [--prune-aggregation-info=PRUNE-AGGREGATION-INFO] [--request-initiator-type REQUEST-INITIATOR-TYPE] [--use-cached-data=USE-CACHED-DATA] [--all-under-hierarchy=ALL-UNDER-HIERARCHY]
+```
+
+
+#### Command options
+{: #backup-recovery-protection-source-list-cli-options}
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`--exclude-office365-types` ([]string)
+:   Specifies the Object types to be filtered out for Office 365 that match the passed in types such as 'kDomain', 'kOutlook', 'kMailbox', etc. For example, set this parameter to 'kMailbox' to exclude Mailbox Objects from being returned.
+
+    Allowable list items are: `kDomain`, `kOutlook`, `kMailbox`, `kUsers`, `kUser`, `kGroups`, `kGroup`, `kSites`, `kSite`.
+
+`--get-teams-channels` (bool)
+:   Filter policies by a list of policy ids.
+
+`--after-cursor-entity-id` (int64)
+:   Specifies the entity id starting from which the items are to be returned.
+
+`--before-cursor-entity-id` (int64)
+:   Specifies the entity id up to which the items are to be returned.
+
+`--node-id` (int64)
+:   Specifies the entity id for the Node at any level within the Source entity hierarchy whose children are to be paginated.
+
+`--page-size` (int64)
+:   Specifies the maximum number of entities to be returned within the page.
+
+`--has-valid-mailbox` (bool)
+:   If set to true, users with valid mailbox will be returned.
+
+`--has-valid-onedrive` (bool)
+:   If set to true, users with valid onedrive will be returned.
+
+`--is-security-group` (bool)
+:   If set to true, Groups that are security enabled will be returned.
+
+`--id` (int64)
+:   Return the Object subtree for the passed in Protection Source id.
+
+`--num-levels` (float64)
+:   Specifies the expected number of levels from the root node to be returned in the entity hierarchy response.
+
+`--exclude-types` ([]string)
+:   Filter out the Object types (and their subtrees) that match the passed in types such as 'kVCenter', 'kFolder', 'kDatacenter', 'kComputeResource', 'kResourcePool', 'kDatastore', 'kHostSystem', 'kVirtualMachine', etc. For example, set this parameter to 'kResourcePool' to exclude Resource Pool Objects from being returned.
+
+    Allowable list items are: `kVCenter`, `kFolder`, `kDatacenter`, `kComputeResource`, `kClusterComputeResource`, `kResourcePool`, `kDatastore`, `kHostSystem`, `kVirtualMachine`, `kVirtualApp`, `kStandaloneHost`, `kStoragePod`, `kNetwork`, `kDistributedVirtualPortgroup`, `kTagCategory`, `kTag`.
+
+`--exclude-kubernetes-types` ([]string)
+:   Specifies the Object types to be filtered out for Kubernetes that match the passed in types such as 'kService'. For example, set this parameter to 'kService' to exclude services from being returned.
+
+    Allowable list items are: `kService`.
+
+`--include-datastores` (bool)
+:   Set this parameter to true to also return kDatastore object types that are found in the Source in addition to their Object subtrees. By default, datastores are not returned.
+
+`--include-networks` (bool)
+:   Set this parameter to true to also return kNetwork object types that are found in the Source in addition to their Object subtrees. By default, network objects are not returned.
+
+`--include-vm-folders` (bool)
+:   Set this parameter to true to also return kVMFolder object types that are found in the Source in addition to their Object subtrees. By default, VM folder objects are not returned.
+
+`--include-sfdc-fields` (bool)
+:   Set this parameter to true to also return fields of the object found in the Source in addition to their Object subtrees. By default, Sfdc object fields are not returned.
+
+`--include-system-v-apps` (bool)
+:   Set this parameter to true to also return system VApp object types that are found in the Source in addition to their Object subtrees. By default, VM folder objects are not returned.
+
+`--environments` ([]string)
+:   Return only Protection Sources that match the passed in environment type such as 'kVMware', 'kSQL', 'kView' 'kPhysical', 'kPuppeteer', 'kPure', 'kNetapp', 'kGenericNas', 'kHyperV', 'kAcropolis'. For example, set this parameter to 'kVMware' to only return the Sources (and their Object subtrees) found in the 'kVMware' (VMware vCenter Server) environment.
+
+    Allowable list items are: `kVMware`, `kHyperV`, `kSQL`, `kView`, `kPuppeteer`, `kPhysical`, `kPure`, `kNimble`, `kNetapp`, `kAgent`, `kGenericNas`, `kAcropolis`, `kPhysicalFiles`, `kIsilon`, `kGPFS`, `kKVM`, `kExchange`, `kHyperVVSS`, `kOracle`, `kFlashBlade`, `kO365`, `kO365Outlook`, `kHyperFlex`, `kKubernetes`, `kElastifile`, `kAD`, `kCassandra`, `kMongoDB`, `kCouchbase`, `kHdfs`, `kHBase`, `kUDA`, `kSfdc`.
+
+`--environment` (string)
+:   This field is deprecated. Use environments instead.
+
+`--include-entity-permission-info` (bool)
+:   If specified, then a list of entities with permissions that are assigned to them are returned.
+
+`--sids` ([]string)
+:   Filter the object subtree for the sids given in the list.
+
+`--include-source-credentials` (bool)
+:   If specified, then credential for the registered sources will be included. The credential is first encrypted with internal key and then reencrypted with user supplied 'encryption_key'.
+
+`--encryption-key` (string)
+:   Key to be used to encrypt the source credential. If include_source_credentials is set to true this key must be specified.
+
+`--include-object-protection-info` (bool)
+:   If specified, the object protection of entities(if any) will be returned.
+
+`--prune-non-critical-info` (bool)
+:   Specifies whether to prune noncritical information within entities. In case of VMs, virtual disk information is pruned. In case of Office365, metadata about user entities is pruned. This can be used to limit the size of the response by caller.
+
+`--prune-aggregation-info` (bool)
+:   Specifies whether to prune the aggregation information about the number of entities protected/unprotected.
+
+`--request-initiator-type` (string)
+:   Specifies the type of the request. Possible values are UIUser and UIAuto, which means the request is triggered by the user or is an auto refresh request. Services like magneto use this to determine the priority of the requests, so that it can more intelligently handle overload situations by prioritizing higher priority requests.
+
+`--use-cached-data` (bool)
+:   Specifies whether we can serve the GET request to the read replica cache. Setting this to true helps ensure that the API request is served to the read replica. Setting this to false will serve the request to the master.
+
+`--all-under-hierarchy` (bool)
+:   AllUnderHierarchy specifies whether objects of all the tenants under the hierarchy of the logged in user's organization should be returned.
+
+#### Example
+{: #backup-recovery-protection-source-list-examples}
+
+```sh
+ibmcloud backup-recovery protection-source list \
+    --xibm-tenant-id tenantId \
+    --exclude-office365-types kDomain,kOutlook,kMailbox,kUsers,kUser,kGroups,kGroup,kSites,kSite \
+    --get-teams-channels=true \
+    --after-cursor-entity-id 26 \
+    --before-cursor-entity-id 26 \
+    --node-id 26 \
+    --page-size 26 \
+    --has-valid-mailbox=true \
+    --has-valid-onedrive=true \
+    --is-security-group=true \
+    --id 26 \
+    --num-levels 72.5 \
+    --exclude-types kVCenter,kFolder,kDatacenter,kComputeResource,kClusterComputeResource,kResourcePool,kDatastore,kHostSystem,kVirtualMachine,kVirtualApp,kStandaloneHost,kStoragePod,kNetwork,kDistributedVirtualPortgroup,kTagCategory,kTag \
+    --exclude-kubernetes-types kService \
+    --include-datastores=true \
+    --include-networks=true \
+    --include-vm-folders=true \
+    --include-sfdc-fields=true \
+    --include-system-v-apps=true \
+    --environments kVMware,kHyperV,kSQL,kView,kPuppeteer,kPhysical,kPure,kNimble,kNetapp,kAgent,kGenericNas,kAcropolis,kPhysicalFiles,kIsilon,kGPFS,kKVM,kExchange,kHyperVVSS,kOracle,kFlashBlade,kO365,kO365Outlook,kHyperFlex,kKubernetes,kElastifile,kAD,kCassandra,kMongoDB,kCouchbase,kHdfs,kHBase,kUDA,kSfdc \
+    --environment kPhysical \
+    --include-entity-permission-info=true \
+    --sids sid1 \
+    --include-source-credentials=true \
+    --encryption-key encryptionKey \
+    --include-object-protection-info=true \
+    --prune-non-critical-info=true \
+    --prune-aggregation-info=true \
+    --request-initiator-type requestInitiatorType \
+    --use-cached-data=true \
+    --all-under-hierarchy=true
+```
+{: pre}
+
+### `ibmcloud backup-recovery protection-source registrations-list`
+{: #backup-recovery-cli-protection-source-registrations-list-command}
+
+Get the list of Protection Source registrations.
+
+```sh
+ibmcloud backup-recovery protection-source registrations-list --xibm-tenant-id XIBM-TENANT-ID [--ids IDS] [--include-source-credentials=INCLUDE-SOURCE-CREDENTIALS] [--encryption-key ENCRYPTION-KEY] [--use-cached-data=USE-CACHED-DATA] [--include-external-metadata=INCLUDE-EXTERNAL-METADATA] [--ignore-tenant-migration-in-progress-check=IGNORE-TENANT-MIGRATION-IN-PROGRESS-CHECK]
+```
+
+
+#### Command options
+{: #backup-recovery-protection-source-registrations-list-cli-options}
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`--ids` ([]int64)
+:   Ids specify the list of source registration ids to return. If left empty, every source registration is returned by default.
+
+`--include-source-credentials` (bool)
+:   If true, the encrypted credential for the registered sources will be included. The credential is first encrypted with internal key and then reencrypted with user-supplied encryption key.
+
+`--encryption-key` (string)
+:   Specifies the key to be used to encrypt the source credential. If includeSourceCredentials is set to true this key must be specified.
+
+`--use-cached-data` (bool)
+:   Specifies whether we can serve the GET request from the read replica cache. There is a lag of 15 seconds between the read replica and the primary data source.
+
+`--include-external-metadata` (bool)
+:   If true, the external entity metadata like maintenance mode config for the registered sources will be included.
+
+`--ignore-tenant-migration-in-progress-check` (bool)
+:   If true, the tenant migration check is ignored.
+
+#### Example
+{: #backup-recovery-protection-source-registrations-list-examples}
+
+```sh
+ibmcloud backup-recovery protection-source registrations-list \
+    --xibm-tenant-id tenantId \
+    --ids 38,39 \
+    --include-source-credentials=true \
+    --encryption-key encryptionKey \
+    --use-cached-data=true \
+    --include-external-metadata=true \
+    --ignore-tenant-migration-in-progress-check=true
+```
+{: pre}
+
+### `ibmcloud backup-recovery protection-source registration-info`
+{: #backup-recovery-cli-protection-source-registration-info-command}
+
+Returns the registration and protection information of the registered Protection Sources.
+
+```sh
+ibmcloud backup-recovery protection-source registration-info --xibm-tenant-id XIBM-TENANT-ID [--environments ENVIRONMENTS] [--ids IDS] [--include-entity-permission-info=INCLUDE-ENTITY-PERMISSION-INFO] [--sids SIDS] [--include-source-credentials=INCLUDE-SOURCE-CREDENTIALS] [--encryption-key ENCRYPTION-KEY] [--include-applications-tree-info=INCLUDE-APPLICATIONS-TREE-INFO] [--prune-non-critical-info=PRUNE-NON-CRITICAL-INFO] [--request-initiator-type REQUEST-INITIATOR-TYPE] [--use-cached-data=USE-CACHED-DATA] [--include-external-metadata=INCLUDE-EXTERNAL-METADATA] [--maintenance-status MAINTENANCE-STATUS] [--tenant-ids TENANT-IDS] [--all-under-hierarchy=ALL-UNDER-HIERARCHY]
+```
+
+#### Command options
+{: #backup-recovery-protection-source-registration-info-cli-options}
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`--environments` ([]string)
+:   Return only Protection Sources that match the passed in environment type such as 'kVMware', 'kSQL', 'kView' 'kPhysical', 'kPuppeteer', 'kPure', 'kNetapp', 'kGenericNas', 'kHyperV', 'kAcropolis', or 'kAzure'.
+
+    Allowable list items are: `kVMware`, `kSQL`, `kView`, `kPuppeteer`, `kPhysical`, `kPure`, `kNetapp`, `kGenericNas`, `kHyperV`, `kAcropolis`, `kAzure`, `kPhysicalFiles`, `kIsilon`, `kGPFS`, `kKVM`, `kAWS`, `kExchange`, `kHyperVVSS`, `kOracle`, `kGCP`, `kFlashBlade`, `kAWSNative`, `kVCD`, `kO365`, `kO365Outlook`, `kHyperFlex`, `kGCPNative`, `kKubernetes`, `kCassandra`, `kMongoDB`, `kCouchbase`, `kHdfs`, `kHive`, `kHBase`, `kUDA`, `kAwsS3`.
+
+`--ids` ([]int64)
+:   Return only the registered root nodes whose IDs are given in the list.
+
+`--include-entity-permission-info` (bool)
+:   If specified, then a list of entities with permissions assigned to them are returned.
+
+`--sids` ([]string)
+:   Filter the registered root nodes for the sids given in the list.
+
+`--include-source-credentials` (bool)
+:   If specified, then credential for the registered sources will be included. The credential is first encrypted with internal key and then reencrypted with user supplied 'encryption_key'.
+
+`--encryption-key` (string)
+:   Key to be used to encrypt the source credential. If include_source_credentials is set to true this key must be specified.
+
+`--include-applications-tree-info` (bool)
+:   Specifies whether to return applications tree info or not.
+
+`--prune-non-critical-info` (bool)
+:   Specifies whether to prune non critical info within entities. In case of VMs, virtual disk information will be pruned. In case of Office365, metadata about user entities will be pruned. This can be used to limit the size of the response by caller.
+
+`--request-initiator-type` (string)
+:   Specifies the type of the request. Possible values are UIUser and UIAuto, which means the request is triggered by user or is an auto refresh request. Services like magneto will use this to determine the priority of the requests.
+
+`--use-cached-data` (bool)
+:   Specifies whether we can serve the GET request to the read replica cache. Setting this to true ensures that the API request is served to the read replica. Setting this to false will serve the request to the master.
+
+`--include-external-metadata` (bool)
+:   Specifies if entity external metadata should be included within the response.
+
+`--maintenance-status` (string)
+:   Specifies the maintenance status of a source. 'UnderMaintenance' indicates the source is currently under maintenance. 'ScheduledMaintenance' indicates the source is scheduled for maintenance. 'NotConfigured' indicates maintenance is not configured on the source.
+
+    Allowable values are: `UnderMaintenance`, `ScheduledMaintenance`, `NotConfigured`.
+
+`--tenant-ids` ([]string)
+:   TenantIds contains ids of the tenants for which objects are to be returned.
+
+`--all-under-hierarchy` (bool)
+:   AllUnderHierarchy specifies if objects of all the tenants under the hierarchy of the logged in user's organization should be returned.
+
+#### Example
+{: #backup-recovery-protection-source-registration-info-examples}
+
+```sh
+ibmcloud backup-recovery protection-source registration-info \
+    --xibm-tenant-id tenantId \
+    --environments kVMware,kSQL,kPhysical,kKubernetes \
+    --ids 26,27 \
+    --include-entity-permission-info=true \
+    --sids exampleString,anotherTestString \
+    --include-source-credentials=true \
+    --encryption-key exampleString \
+    --include-applications-tree-info=true \
+    --prune-non-critical-info=true \
+    --request-initiator-type UIUser \
+    --use-cached-data=true \
+    --include-external-metadata=true \
+    --maintenance-status UnderMaintenance \
+    --tenant-ids exampleString,anotherTestString \
+    --all-under-hierarchy=true
+```
+{: pre}
+
+### `ibmcloud backup-recovery protection-source register`
+{: #backup-recovery-cli-protection-source-register-command}
+
+Register a Protection Source.
+
+```sh
+ibmcloud backup-recovery protection-source register --xibm-tenant-id XIBM-TENANT-ID --environment ENVIRONMENT [--name NAME] [--is-internal-encrypted=IS-INTERNAL-ENCRYPTED] [--encryption-key ENCRYPTION-KEY] [--connection-id CONNECTION-ID] [--connections CONNECTIONS] [--connector-group-id CONNECTOR-GROUP-ID] [--advanced-configs ADVANCED-CONFIGS] [--data-source-connection-id DATA-SOURCE-CONNECTION-ID] [--physical-params PHYSICAL-PARAMS | --physical-params-endpoint PHYSICAL-PARAMS-ENDPOINT --physical-params-force-register=PHYSICAL-PARAMS-FORCE-REGISTER --physical-params-host-type PHYSICAL-PARAMS-HOST-TYPE --physical-params-physical-type PHYSICAL-PARAMS-PHYSICAL-TYPE --physical-params-applications PHYSICAL-PARAMS-APPLICATIONS] [--kubernetes-params KUBERNETES-PARAMS | --kubernetes-params-auto-protect-config KUBERNETES-PARAMS-AUTO-PROTECT-CONFIG --kubernetes-params-client-private-key KUBERNETES-PARAMS-CLIENT-PRIVATE-KEY --kubernetes-params-cohesity-dataprotect-plugin-image-location KUBERNETES-PARAMS-COHESITY-DATAPROTECT-PLUGIN-IMAGE-LOCATION --kubernetes-params-data-mover-image-location KUBERNETES-PARAMS-DATA-MOVER-IMAGE-LOCATION --kubernetes-params-datamover-service-type KUBERNETES-PARAMS-DATAMOVER-SERVICE-TYPE --kubernetes-params-default-vlan-params KUBERNETES-PARAMS-DEFAULT-VLAN-PARAMS --kubernetes-params-endpoint KUBERNETES-PARAMS-ENDPOINT --kubernetes-params-init-container-image-location KUBERNETES-PARAMS-INIT-CONTAINER-IMAGE-LOCATION --kubernetes-params-kubernetes-distribution KUBERNETES-PARAMS-KUBERNETES-DISTRIBUTION --kubernetes-params-kubernetes-type KUBERNETES-PARAMS-KUBERNETES-TYPE --kubernetes-params-priority-class-name KUBERNETES-PARAMS-PRIORITY-CLASS-NAME --kubernetes-params-resource-annotations KUBERNETES-PARAMS-RESOURCE-ANNOTATIONS --kubernetes-params-resource-labels KUBERNETES-PARAMS-RESOURCE-LABELS --kubernetes-params-san-fields KUBERNETES-PARAMS-SAN-FIELDS --kubernetes-params-service-annotations KUBERNETES-PARAMS-SERVICE-ANNOTATIONS --kubernetes-params-velero-aws-plugin-image-location KUBERNETES-PARAMS-VELERO-AWS-PLUGIN-IMAGE-LOCATION --kubernetes-params-velero-image-location KUBERNETES-PARAMS-VELERO-IMAGE-LOCATION --kubernetes-params-velero-openshift-plugin-image-location KUBERNETES-PARAMS-VELERO-OPENSHIFT-PLUGIN-IMAGE-LOCATION --kubernetes-params-vlan-info-vec KUBERNETES-PARAMS-VLAN-INFO-VEC]
+```
+
+
+#### Command options
+{: #backup-recovery-protection-source-register-cli-options}
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`--environment` (string)
+:   Specifies the environment type of the Protection Source. Required.
+
+    Allowable values are: `kPhysical`, `kSQL`, `kKubernetes`.
+
+`--name` (string)
+:   A user specified name for this source.
+
+`--is-internal-encrypted` (bool)
+:   Specifies whether credentials are encrypted by an internal key.
+
+`--encryption-key` (string)
+:   Specifies the key that the user has encrypted the credential with.
+
+`--connection-id` (int64)
+:   Specifies the id of the connection from where this source is reachable. This should only be set for a source being registered by a tenant user.
+
+`--connections`
+:   Specifies the list of connections for the source.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--connections=@path/to/file.json`.
+
+`--connector-group-id` (int64)
+:   Specifies the connector group id of connector groups.
+
+`--kubernetes-params` (string)
+:   Specifies the parameters to register a Kubernetes source. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--kubernetes-params=@path/to/file.json`.
+
+`--kubernetes-params-auto-protect-config` (string)
+:   Specifies the parameters to auto protect the source after registration. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-client-private-key` (string)
+:   Specifies the bearer token or private key of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-cohesity-dataprotect-plugin-image-location` (string)
+:   Specifies the custom {{site.data.keyword.baas_full}} Data protect plug-in image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-data-mover-image-location` (string)
+:   Specifies the datamover image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-datamover-service-type` (string)
+:   Specifies the data mover service type of Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+    Allowable values are: `kNodePort`, `kLoadBalancer`, `kClusterIp`, `kHostPort`.
+
+`--kubernetes-params-datamover-hostport-number` (int32)
+:   Specifies the datamover host port number of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-default-vlan-params` (string)
+:   Specifies VLAN params that is associated with the backup/restore operation. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-endpoint` (string)
+:   Specifies the endpoint of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-init-container-image-location` (string)
+:   Specifies the initial container image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-kubernetes-distribution` (string)
+:   Specifies the distribution type of Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+    Allowable values are: `kOpenshift`, `kMainline`, `kVMwareTanzu`, `kRancher`, `kEKS`, `kGKE`, `kAKS`, `kIKS`, `kROKS`.
+
+`--kubernetes-params-kubernetes-type` (string)
+:   Specifies the type of Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+    Allowable values are: `kCluster`, `kNamespace`, `kService`, `kPVC`, `kPersistentVolumeClaim`, `kPersistentVolume`, `kLabel`.
+
+`--kubernetes-params-priority-class-name` (string)
+:   Specifies the priority class name for {{site.data.keyword.baas_full}} resources. This option provides a value for a sub-field of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-resource-annotations` (string)
+:   Specifies resource annotations to be applied on {{site.data.keyword.baas_full}} resources. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-resource-labels` (string)
+:   Specifies a resource label to be applied on {{site.data.keyword.baas_full}} resources. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-san-fields` (string)
+:   Specifies the SAN field for agent certificate. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-service-annotations` (string)
+:   Specifies the service annotation object of the Kubernetes source. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-velero-aws-plugin-image-location` (string)
+:   Specifies the velero AWS plug-in image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-velero-image-location` (string)
+:   Specifies the velero image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-velero-kubevirt-plugin-image-location` (string)
+:   Specifies the velero kubevirt plug-in image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-velero-openshift-plugin-image-location` (string)
+:   Specifies the velero open shift plug-in image for the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-vlan-info-vec` (string)
+:   Specifies VLAN information that is provided during registration. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--advanced-configs`
+:   Specifies the advanced configuration for a protection source.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--advanced-configs=@path/to/file.json`.
+
+`--data-source-connection-id` (string)
+:   Specifies the id of the connection from where this source is reachable. This should only be set for a source being registered by a tenant user. Also, this is the 'string' of connectionId. This property was added to accommodate for ID values that exceed 2^53 - 1, which is the max value for which JS maintains precision.
+
+`--physical-params`
+:   Specifies parameters to register the physical server. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--physical-params=@path/to/file.json`.
+
+`--physical-params-endpoint` (string)
+:   Specifies the endpoint IP address, URL, or hostname of the physical host. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
+
+`--physical-params-force-register` (bool)
+:   The agent running on a physical host fails the registration if it is already registered as part of another cluster. By setting this option to true, the agent can be forced to register with the current cluster. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
+
+`--physical-params-host-type` (string)
+:   Specifies the type of host. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
+
+    Allowable values are: `kLinux`, `kWindows`.
+
+`--physical-params-physical-type` (string)
+:   Specifies the type of physical server. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
+
+    Allowable values are: `kGroup`, `kHost`, `kWindowsCluster`, `kOracleRACCluster`, `kOracleAPCluster`, `kUnixCluster`.
+
+`--physical-params-applications` ([]string)
+:   Specifies the list of applications to be registered with Physical Source. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
+
+    Allowable list items are: `kSQL`, `kOracle`.
+
+#### Examples
+{: #backup-recovery-protection-source-register-examples}
+
+```sh
+ibmcloud backup-recovery protection-source register \
+    --xibm-tenant-id tenantId \
+    --environment kPhysical \
+    --name register-protection-source \
+    --is-internal-encrypted=true \
+    --encryption-key encryptionKey \
+    --connection-id 26 \
+    --connections '[{"connectionId": 26, "entityId": 26, "connectorGroupId": 26, "dataSourceConnectionId": "DatasourceConnectionId"}]' \
+    --connector-group-id 26 \
+    --advanced-configs '[{"key": "configKey", "value": "configValue"}]' \
+    --data-source-connection-id DatasourceConnectionId \
+    --kubernetes-params '{"autoProtectConfig": {"errorMessage": "exampleString", "isDefaultAutoProtected": true, "policyId": "exampleString", "protectionGroupId": "exampleString", "storageDomainId": 26}, "clientPrivateKey": "exampleString", "dataMoverImageLocation": "exampleString", "datamoverServiceType": "kNodePort", "defaultVlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}, "endpoint": "exampleString", "initContainerImageLocation": "exampleString", "kubernetesDistribution": "kOpenshift", "kubernetesType": "kCluster", "priorityClassName": "exampleString", "resourceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "resourceLabels": [{"key": "exampleString", "value": "exampleString"}], "sanFields": ["exampleString","anotherTestString"], "serviceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "veleroAwsPluginImageLocation": "exampleString", "veleroImageLocation": "exampleString", "veleroOpenshiftPluginImageLocation": "exampleString", "vlanInfoVec": [{"serviceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "vlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}}]}' \
+    --physical-params '{"endpoint": "xxx.xx.xx.xx", "forceRegister": true, "hostType": "kLinux", "physicalType": "kGroup", "applications": ["kSQL","kOracle"]}'
+```
+{: pre}
+
+Alternatively, granular options are available for the subfields of JSON string options:
+```sh
+ibmcloud backup-recovery protection-source register \
+    --xibm-tenant-id tenantId \
+    --environment kPhysical \
+    --name register-protection-source \
+    --is-internal-encrypted=true \
+    --encryption-key encryptionKey \
+    --connection-id 26 \
+    --connections '[connectionConfig]' \
+    --connector-group-id 26 \
+    --advanced-configs '[keyValuePair]' \
+    --data-source-connection-id DatasourceConnectionId \
+    --physical-params-endpoint exampleString \
+    --physical-params-force-register=true \
+    --physical-params-host-type kLinux \
+    --physical-params-physical-type kGroup \
+    --physical-params-applications kSQL,kOracle
+```
+{: pre}
+
+### `ibmcloud backup-recovery protection-source registration-get`
+{: #backup-recovery-cli-protection-source-registration-get-command}
+
+Get a Protection Source registration.
+
+```sh
+ibmcloud backup-recovery protection-source registration-get --id ID --xibm-tenant-id XIBM-TENANT-ID [--request-initiator-type REQUEST-INITIATOR-TYPE]
+```
+
+
+#### Command options
+{: #backup-recovery-protection-source-registration-get-cli-options}
+
+`--id` (int64)
+:   Specifies the id of the Protection Source registration. Required.
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`--request-initiator-type` (string)
+:   Specifies the type of request from UI, which is used for services like magneto to determine the priority of requests.
+
+    Allowable values are: `UIUser`, `UIAuto`, `Helios`.
+
+#### Example
+{: #backup-recovery-protection-source-registration-get-examples}
+
+```sh
+ibmcloud backup-recovery protection-source registration-get \
+    --id 26 \
+    --xibm-tenant-id tenantId \
+    --request-initiator-type UIUser
+```
+{: pre}
+
+### `ibmcloud backup-recovery protection-source registration-update`
+{: #backup-recovery-cli-protection-source-registration-update-command}
+
+Update Protection Source registration.
+
+```sh
+ibmcloud backup-recovery protection-source registration-update --id ID --xibm-tenant-id XIBM-TENANT-ID --environment ENVIRONMENT [--name NAME] [--is-internal-encrypted=IS-INTERNAL-ENCRYPTED] [--encryption-key ENCRYPTION-KEY] [--connection-id CONNECTION-ID] [--connections CONNECTIONS] [--connector-group-id CONNECTOR-GROUP-ID] [--advanced-configs ADVANCED-CONFIGS] [--data-source-connection-id DATA-SOURCE-CONNECTION-ID] [--last-modified-timestamp-usecs LAST-MODIFIED-TIMESTAMP-USECS] [--physical-params PHYSICAL-PARAMS | --physical-params-endpoint PHYSICAL-PARAMS-ENDPOINT --physical-params-force-register=PHYSICAL-PARAMS-FORCE-REGISTER --physical-params-host-type PHYSICAL-PARAMS-HOST-TYPE --physical-params-physical-type PHYSICAL-PARAMS-PHYSICAL-TYPE --physical-params-applications PHYSICAL-PARAMS-APPLICATIONS] [--kubernetes-params KUBERNETES-PARAMS | --kubernetes-params-auto-protect-config KUBERNETES-PARAMS-AUTO-PROTECT-CONFIG --kubernetes-params-client-private-key KUBERNETES-PARAMS-CLIENT-PRIVATE-KEY --kubernetes-params-cohesity-dataprotect-plugin-image-location KUBERNETES-PARAMS-COHESITY-DATAPROTECT-PLUGIN-IMAGE-LOCATION --kubernetes-params-data-mover-image-location KUBERNETES-PARAMS-DATA-MOVER-IMAGE-LOCATION --kubernetes-params-datamover-service-type KUBERNETES-PARAMS-DATAMOVER-SERVICE-TYPE --kubernetes-params-default-vlan-params KUBERNETES-PARAMS-DEFAULT-VLAN-PARAMS --kubernetes-params-endpoint KUBERNETES-PARAMS-ENDPOINT --kubernetes-params-init-container-image-location KUBERNETES-PARAMS-INIT-CONTAINER-IMAGE-LOCATION --kubernetes-params-kubernetes-distribution KUBERNETES-PARAMS-KUBERNETES-DISTRIBUTION --kubernetes-params-kubernetes-type KUBERNETES-PARAMS-KUBERNETES-TYPE --kubernetes-params-priority-class-name KUBERNETES-PARAMS-PRIORITY-CLASS-NAME --kubernetes-params-resource-annotations KUBERNETES-PARAMS-RESOURCE-ANNOTATIONS --kubernetes-params-resource-labels KUBERNETES-PARAMS-RESOURCE-LABELS --kubernetes-params-san-fields KUBERNETES-PARAMS-SAN-FIELDS --kubernetes-params-service-annotations KUBERNETES-PARAMS-SERVICE-ANNOTATIONS --kubernetes-params-velero-aws-plugin-image-location KUBERNETES-PARAMS-VELERO-AWS-PLUGIN-IMAGE-LOCATION --kubernetes-params-velero-image-location KUBERNETES-PARAMS-VELERO-IMAGE-LOCATION --kubernetes-params-velero-openshift-plugin-image-location KUBERNETES-PARAMS-VELERO-OPENSHIFT-PLUGIN-IMAGE-LOCATION --kubernetes-params-vlan-info-vec KUBERNETES-PARAMS-VLAN-INFO-VEC]
+```
+
+
+#### Command options
+{: #backup-recovery-protection-source-registration-update-cli-options}
+
+`--id` (int64)
+:   Specifies the id of the Protection Source registration. Required.
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`--environment` (string)
+:   Specifies the environment type of the Protection Source. Required.
+
+    Allowable values are: `kPhysical`, `kSQL`, `kKubernetes`.
+
+`--name` (string)
+:   A user specified name for this source.
+
+`--is-internal-encrypted` (bool)
+:   Specifies whether credentials are encrypted by an internal key.
+
+`--encryption-key` (string)
+:   Specifies the key that the user has encrypted the credential with.
+
+`--connection-id` (int64)
+:   Specifies the id of the connection from where this source is reachable. This should only be set for a source being registered by a tenant user.
+
+`--connections`
+:   Specifies the list of connections for the source.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--connections=@path/to/file.json`.
+
+`--connector-group-id` (int64)
+:   Specifies the connector group id of connector groups.
+
+`--kubernetes-params` (string)
+:   Specifies the parameters to register a Kubernetes source. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--kubernetes-params=@path/to/file.json`.
+
+`--kubernetes-params-auto-protect-config` (string)
+:   Specifies the parameters to auto protect the source after registration. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-client-private-key` (string)
+:   Specifies the bearer token or private key of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-cohesity-dataprotect-plugin-image-location` (string)
+:   Specifies the custom {{site.data.keyword.baas_full}} Dataprotect plug-in image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-data-mover-image-location` (string)
+:   Specifies the datamover image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-datamover-service-type` (string)
+:   Specifies the data mover service type of Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+    Allowable values are: `kNodePort`, `kLoadBalancer`, `kClusterIp`, `kHostPort`.
+
+`--kubernetes-params-datamover-hostport-number` (int32)
+:   Specifies the datamover host port number of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-default-vlan-params` (string)
+:   Specifies VLAN params that is associated with the backup/restore operation. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-endpoint` (string)
+:   Specifies the endpoint of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-init-container-image-location` (string)
+:   Specifies the initial container image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-kubernetes-distribution` (string)
+:   Specifies the distribution type of Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+    Allowable values are: `kOpenshift`, `kMainline`, `kVMwareTanzu`, `kRancher`, `kEKS`, `kGKE`, `kAKS`, `kIKS`, `kROKS`.
+
+`--kubernetes-params-kubernetes-type` (string)
+:   Specifies the type of kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+    Allowable values are: `kCluster`, `kNamespace`, `kService`, `kPVC`, `kPersistentVolumeClaim`, `kPersistentVolume`, `kLabel`.
+
+`--kubernetes-params-priority-class-name` (string)
+:   Specifies the priority class name for {{site.data.keyword.baas_full}} resources. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-resource-annotations` (string)
+:   Specifies resource annotations to be applied on {{site.data.keyword.baas_full}} resources. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-resource-labels` (string)
+:   Specifies a resource label to be applied on {{site.data.keyword.baas_full}} resources. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-san-fields` (string)
+:   Specifies the SAN field for agent certificate. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-service-annotations` (string)
+:   Specifies the service annotation object of the Kubernetes source. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-velero-aws-plugin-image-location` (string)
+:   Specifies the velero AWS plug-in image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-velero-image-location` (string)
+:   Specifies the velero image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-velero-kubevirt-plugin-image-location` (string)
+:   Specifies the velero kubevirt plug-in image location of the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-velero-openshift-plugin-image-location` (string)
+:   Specifies the velero open shift plug-in image for the Kubernetes source. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--kubernetes-params-vlan-info-vec` (string)
+:   Specifies VLAN information that is provided during registration. It should be a JSON string or a path to a JSON file. This option provides a value for a subfield of the JSON option 'kubernetes-params'. It is mutually exclusive with that option.
+
+`--advanced-configs`
+:   Specifies the advanced configuration for a protection source.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--advanced-configs=@path/to/file.json`.
+
+`--data-source-connection-id` (string)
+:   Specifies the id of the connection from where this source is reachable. This should only be set for a source being registered by a tenant user. Also, this is the 'string' of connectionId. This property was added to accommodate for ID values that exceed 2^53 - 1, which is the max value for which JS maintains precision.
+
+`--last-modified-timestamp-usecs` (int64)
+:   Specifies the end time of attempt in Unix epoch Timestamp(in microseconds) for an object.
+
+`--physical-params`
+:   Specifies parameters to register the physical server. This JSON option can instead be provided by setting individual fields with other options. It is mutually exclusive with those options.
+
+    Provide a JSON string option or specify a JSON file to read from by providing a filepath option that begins with a `@`, for example `--physical-params=@path/to/file.json`.
+
+`--physical-params-endpoint` (string)
+:   Specifies the endpoint IP address, URL, or hostname of the physical host. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
+
+`--physical-params-force-register` (bool)
+:   The agent running on a physical host fails the registration if it is already registered as part of another cluster. By setting this option to true, agent can be forced to register with the current cluster. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
+
+`--physical-params-host-type` (string)
+:   Specifies the type of host. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
+
+    Allowable values are: `kLinux`, `kWindows`.
+
+`--physical-params-physical-type` (string)
+:   Specifies the type of physical server. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
+
+    Allowable values are: `kGroup`, `kHost`, `kWindowsCluster`, `kOracleRACCluster`, `kOracleAPCluster`, `kUnixCluster`.
+
+`--physical-params-applications` ([]string)
+:   Specifies the list of applications to be registered with Physical Source. This option provides a value for a subfield of the JSON option 'physical-params'. It is mutually exclusive with that option.
+
+    Allowable list items are: `kSQL`, `kOracle`.
+
+#### Examples
+{: #backup-recovery-protection-source-registration-update-examples}
+
+```sh
+ibmcloud backup-recovery protection-source registration-update \
+    --id 26 \
+    --xibm-tenant-id tenantId \
+    --environment kPhysical \
+    --name update-protection-source \
+    --is-internal-encrypted=true \
+    --encryption-key encryptionKey \
+    --connection-id 26 \
+    --connections '[{"connectionId": 26, "entityId": 26, "connectorGroupId": 26, "dataSourceConnectionId": "DatasourceConnectionId"}]' \
+    --connector-group-id 26 \
+    --advanced-configs '[{"key": "configKey", "value": "configValue"}]' \
+    --data-source-connection-id DatasourceConnectionId \
+    --last-modified-timestamp-usecs 26 \
+    --physical-params '{"endpoint": "xxx.xx.xx.xx", "forceRegister": true, "hostType": "kLinux", "physicalType": "kGroup", "applications": ["kSQL","kOracle"]}' \
+    --kubernetes-params '{"autoProtectConfig": {"errorMessage": "exampleString", "isDefaultAutoProtected": true, "policyId": "exampleString", "protectionGroupId": "exampleString", "storageDomainId": 26}, "clientPrivateKey": "exampleString", "dataMoverImageLocation": "exampleString", "datamoverServiceType": "kNodePort", "defaultVlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}, "endpoint": "exampleString", "initContainerImageLocation": "exampleString", "kubernetesDistribution": "kOpenshift", "kubernetesType": "kCluster", "priorityClassName": "exampleString", "resourceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "resourceLabels": [{"key": "exampleString", "value": "exampleString"}], "sanFields": ["exampleString","anotherTestString"], "serviceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "veleroAwsPluginImageLocation": "exampleString", "veleroImageLocation": "exampleString", "veleroOpenshiftPluginImageLocation": "exampleString", "vlanInfoVec": [{"serviceAnnotations": [{"key": "exampleString", "value": "exampleString"}], "vlanParams": {"disableVlan": true, "interfaceName": "exampleString", "vlanId": 38}}]}'
+```
+{: pre}
+
+Alternatively, granular options are available for the subfields of JSON string options:
+```sh
+ibmcloud backup-recovery protection-source registration-update \
+    --id 26 \
+    --xibm-tenant-id tenantId \
+    --environment kPhysical \
+    --name update-protection-source \
+    --is-internal-encrypted=true \
+    --encryption-key encryptionKey \
+    --connection-id 26 \
+    --connections '[connectionConfig]' \
+    --connector-group-id 26 \
+    --advanced-configs '[keyValuePair]' \
+    --data-source-connection-id DatasourceConnectionId \
+    --last-modified-timestamp-usecs 26 \
+    --physical-params-endpoint exampleString \
+    --physical-params-force-register=true \
+    --physical-params-host-type kLinux \
+    --physical-params-physical-type kGroup \
+    --physical-params-applications kSQL,kOracle
+```
+{: pre}
+
+### `ibmcloud backup-recovery protection-source registration-patch`
+{: #backup-recovery-cli-protection-source-registration-patch-command}
+
+Patches a Protection Source.
+
+```sh
+ibmcloud backup-recovery protection-source registration-patch --id ID --xibm-tenant-id XIBM-TENANT-ID --environment ENVIRONMENT
+```
+
+
+#### Command options
+{: #backup-recovery-protection-source-registration-patch-cli-options}
+
+`--id` (int64)
+:   Specifies the id of the Protection Source registration. Required.
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`--environment` (string)
+:   Specifies the environment type of the Protection Source to be patched. Currently, the only environment that is supported is kCassandra. Required.
+
+    Allowable values are: `kPhysical`, `kSQL`, `kKubernetes`.
+
+#### Example
+{: #backup-recovery-protection-source-registration-patch-examples}
+
+```sh
+ibmcloud backup-recovery protection-source registration-patch \
+    --id 26 \
+    --xibm-tenant-id tenantId \
+    --environment kPhysical
+```
+{: pre}
+
+### `ibmcloud backup-recovery protection-source registration-delete`
+{: #backup-recovery-cli-protection-source-registration-delete-command}
+
+Delete Protection Source Registration.
+
+```sh
+ibmcloud backup-recovery protection-source registration-delete --id ID --xibm-tenant-id XIBM-TENANT-ID [--force]
+```
+
+
+#### Command options
+{: #backup-recovery-protection-source-registration-delete-cli-options}
+
+`--id` (int64)
+:   Specifies the ID of the Protection Source Registration. Required.
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+`-f`, `--force` (bool)
+:   Force the command to execute without confirmation.
+
+#### Example
+{: #backup-recovery-protection-source-registration-delete-examples}
+
+```sh
+ibmcloud backup-recovery protection-source registration-delete \
+    --id 26 \
+    --xibm-tenant-id tenantId
+```
+{: pre}
+
+### `ibmcloud backup-recovery protection-source refresh`
+{: #backup-recovery-cli-protection-source-refresh-command}
+
+Refresh a Protection Source.
+
+```sh
+ibmcloud backup-recovery protection-source refresh --id ID --xibm-tenant-id XIBM-TENANT-ID
+```
+
+
+#### Command options
+{: #backup-recovery-protection-source-refresh-cli-options}
+
+`--id` (int64)
+:   Specifies the id of the Protection Source. Required.
+
+`--xibm-tenant-id` (string)
+:   Specifies the unique id of the tenant. Required.
+
+#### Example
+{: #backup-recovery-protection-source-refresh-examples}
+
+```sh
+ibmcloud backup-recovery protection-source refresh \
+    --id 26 \
+    --xibm-tenant-id tenantId
+```
+{: pre}
+
+## Provider-instances
+{: #backup-recovery-provider-instances-cli}
+
+List all the Provider Instances with details. The API returns the detailed listing of provider instances. The providers are responsible for managing the life cycle of instances and this API only intends to provide metadata information about the instances.
+
+```sh
+ibmcloud backup-recovery provider-instances [--instance-ids INSTANCE-IDS] [--regions REGIONS] [--include-service-instance-status=INCLUDE-SERVICE-INSTANCE-STATUS]
+```
+
+
+### Command options
+{: #backup-recovery-provider-instances-cli-options}
+
+`--instance-ids` ([]string)
+:   List of Provider Instance IDs to filter on.
+
+`--regions` ([]string)
+:   List of regions to filter Provider Instances on.
+
+`--include-service-instance-status` (bool)
+:   Bool flag to check whether to include other details like cluster details and software version along with status for the service instances. The default value is false.
+
+### Example
+{: #backup-recovery-provider-instances-examples}
+
+```sh
+ibmcloud backup-recovery provider-instances \
+    --instance-ids exampleString,anotherTestString \
+    --regions exampleString,anotherTestString \
+    --include-service-instance-status=false
+```
+{: pre}
+
 ## Recovery
 {: #backup-recovery-recovery-cli}
 
@@ -3167,531 +4809,6 @@ ibmcloud backup-recovery recovery files-download \
 ```
 {: pre}
 
-## Data-source-connection
-{: #backup-recovery-data-source-connection-cli}
-
-Commands for DataSourceConnection resource.
-
-```sh
-ibmcloud backup-recovery data-source-connection --help
-```
-
-
-### `ibmcloud backup-recovery data-source-connection list`
-{: #backup-recovery-cli-data-source-connection-list-command}
-
-Gets all specified data-source connections.
-
-```sh
-ibmcloud backup-recovery data-source-connection list --xibm-tenant-id XIBM-TENANT-ID [--connection-ids CONNECTION-IDS] [--connection-names CONNECTION-NAMES]
-```
-
-
-#### Command options
-{: #backup-recovery-data-source-connection-list-cli-options}
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`--connection-ids` ([]string)
-:   Specifies the unique IDs of the connections, which are to be fetched.
-
-`--connection-names` ([]string)
-:   Specifies the names of the connections that are to be fetched.
-
-#### Example
-{: #backup-recovery-data-source-connection-list-examples}
-
-```sh
-ibmcloud backup-recovery data-source-connection list \
-    --xibm-tenant-id tenantId \
-    --connection-ids connectionId1,connectionId2 \
-    --connection-names connectionName1,connectionName2
-```
-{: pre}
-
-### `ibmcloud backup-recovery data-source-connection create`
-{: #backup-recovery-cli-data-source-connection-create-command}
-
-Creates a data-source connection that can be used to register and protect sources, to access filer services, and so on.
-
-```sh
-ibmcloud backup-recovery data-source-connection create --xibm-tenant-id XIBM-TENANT-ID --connection-name CONNECTION-NAME [--connection-env-type CONNECTION-ENV-TYPE]
-```
-
-
-#### Command options
-{: #backup-recovery-data-source-connection-create-cli-options}
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`--connection-name` (string)
-:   Specifies the name of the connection being created. For a given tenant, different connections can't have the same name. However, two (or more) different tenants can each have a connection with the same name. Required.
-
-`--connection-env-type` (string)
-:   Specifies the environment type of the connection being created. Once specified, the connection environment type cannot be changed, and it will only allow the same environment type for connectors in the connection. Allowable values are: `kRoksVpc`, `kRoksClassic`, `kIksVpc`, `kIksClassic`.
-
-#### Example
-{: #backup-recovery-data-source-connection-create-examples}
-
-```sh
-ibmcloud backup-recovery data-source-connection create \
-    --connection-name data-source-connection \
-    --xibm-tenant-id tenantId \
-    --connection-env-type kRoksVpc
-```
-{: pre}
-
-### `ibmcloud backup-recovery data-source-connection delete`
-{: #backup-recovery-cli-data-source-connection-delete-command}
-
-Delete a data-source connection by using its ID. After deleting a connection, any connectors within it won't be able to connect to the cluster. A connection should only be deleted after ensuring that no sources are using it.
-
-```sh
-ibmcloud backup-recovery data-source-connection delete --connection-id CONNECTION-ID --xibm-tenant-id XIBM-TENANT-ID [--force]
-```
-
-
-#### Command options
-{: #backup-recovery-data-source-connection-delete-cli-options}
-
-`--connection-id` (string)
-:   Specifies the ID of the connection, connectors belonging to which are to be fetched. Required.
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`-f`, `--force` (bool)
-:   Force the command to execute.
-
-#### Example
-{: #backup-recovery-data-source-connection-delete-examples}
-
-```sh
-ibmcloud backup-recovery data-source-connection delete \
-    --connection-id exampleString \
-    --xibm-tenant-id tenantId
-```
-{: pre}
-
-### `ibmcloud backup-recovery data-source-connection patch`
-{: #backup-recovery-cli-data-source-connection-patch-command}
-
-Patch the data-source connection specified by the ID in the request path.
-
-```sh
-ibmcloud backup-recovery data-source-connection patch --connection-id CONNECTION-ID --xibm-tenant-id XIBM-TENANT-ID --connection-name CONNECTION-NAME
-```
-
-
-#### Command options
-{: #backup-recovery-data-source-connection-patch-cli-options}
-
-`--connection-id` (string)
-:   Specifies the ID of the connection, connectors belonging to which are to be fetched. Required.
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`--connection-name` (string)
-:   A new name for the connection being patched. Required.
-
-#### Example
-{: #backup-recovery-data-source-connection-patch-examples}
-
-```sh
-ibmcloud backup-recovery data-source-connection patch \
-    --connection-id connectionId \
-    --xibm-tenant-id tenantId \
-    --connection-name connectionName
-```
-{: pre}
-
-### `ibmcloud backup-recovery data-source-connection registration-token-generate`
-{: #backup-recovery-cli-data-source-connection-registration-token-generate-command}
-
-Generate a token to register connectors against the data-source connection specified by the ID in the request path. The same token can be used to register multiple connectors as long as the token is valid. Once the token expires, typically in a day, this API can be hit again to generate another token.
-
-```sh
-ibmcloud backup-recovery data-source-connection registration-token-generate --connection-id CONNECTION-ID --xibm-tenant-id XIBM-TENANT-ID
-```
-
-
-#### Command options
-{: #backup-recovery-data-source-connection-registration-token-generate-cli-options}
-
-`--connection-id` (string)
-:   Specifies the ID of the connection, connectors belonging to which are to be fetched. Required.
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-#### Example
-{: #backup-recovery-data-source-connection-registration-token-generate-examples}
-
-```sh
-ibmcloud backup-recovery data-source-connection registration-token-generate \
-    --connection-id exampleString \
-    --xibm-tenant-id tenantId
-```
-{: pre}
-
-## Data-source-connector
-{: #backup-recovery-data-source-connector-cli}
-
-Commands for DataSourceConnector resource.
-
-```sh
-ibmcloud backup-recovery data-source-connector --help
-```
-
-
-### `ibmcloud backup-recovery data-source-connector list`
-{: #backup-recovery-cli-data-source-connector-list-command}
-
-Gets all specified data-source connectors.
-
-```sh
-ibmcloud backup-recovery data-source-connector list --xibm-tenant-id XIBM-TENANT-ID [--connector-ids CONNECTOR-IDS] [--connector-names CONNECTOR-NAMES] [--connection-id CONNECTION-ID]
-```
-
-
-#### Command options
-{: #backup-recovery-data-source-connector-list-cli-options}
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`--connector-ids` ([]string)
-:   Specifies the unique IDs of the connectors, which are to be fetched.
-
-`--connector-names` ([]string)
-:   Specifies the names of the connectors, which are to be fetched.
-
-`--connection-id` (string)
-:   Specifies the ID of the connection, connectors belonging to which are to be fetched.
-
-#### Example
-{: #backup-recovery-data-source-connector-list-examples}
-
-```sh
-ibmcloud backup-recovery data-source-connector list \
-    --xibm-tenant-id tenantId \
-    --connector-ids connectorId1,connectorId2 \
-    --connector-names connectionName1,connectionName2 \
-    --connection-id exampleString
-```
-{: pre}
-
-### `ibmcloud backup-recovery data-source-connector delete`
-{: #backup-recovery-cli-data-source-connector-delete-command}
-
-Delete the data-source connector specified by the ID in the request path.
-
-```sh
-ibmcloud backup-recovery data-source-connector delete --connector-id CONNECTOR-ID --xibm-tenant-id XIBM-TENANT-ID [--force]
-```
-
-
-#### Command options
-{: #backup-recovery-data-source-connector-delete-cli-options}
-
-`--connector-id` (string)
-:   Specifies the unique ID of the connector that is to be deleted. Required.
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`-f`, `--force` (bool)
-:   Force the command to execute without confirmation.
-
-#### Example
-{: #backup-recovery-data-source-connector-delete-examples}
-
-```sh
-ibmcloud backup-recovery data-source-connector delete \
-    --connector-id connectorId \
-    --xibm-tenant-id tenantId
-```
-{: pre}
-
-### `ibmcloud backup-recovery data-source-connector patch`
-{: #backup-recovery-cli-data-source-connector-patch-command}
-
-Patch the data-source connector specified by the ID in the request path.
-
-```sh
-ibmcloud backup-recovery data-source-connector patch --connector-id CONNECTOR-ID --xibm-tenant-id XIBM-TENANT-ID [--connector-name CONNECTOR-NAME]
-```
-
-
-#### Command options
-{: #backup-recovery-data-source-connector-patch-cli-options}
-
-`--connector-id` (string)
-:   Specifies the unique ID of the connector that is to be patched. Required.
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`--connector-name` (string)
-:   Name of the connector.
-
-#### Example
-{: #backup-recovery-data-source-connector-patch-examples}
-
-```sh
-ibmcloud backup-recovery data-source-connector patch \
-    --connector-id connectorID \
-    --xibm-tenant-id tenantId \
-    --connector-name connectorName
-```
-{: pre}
-### `ibmcloud backup-recovery data-source-connector-logs`
-{: #backup-recovery-cli-data-source-connector-logs-command}
-
-Lists the logs corresponding to the data-source connector creation and registration.
-
-```sh
-ibmcloud backup-recovery data-source-connector-logs --access-token ACCESS-TOKEN
-```
-
-
-#### Command options
-{: #backup-recovery-data-source-connector-logs-cli-options}
-
-`--access-token` (string)
-:   Access-token that is received from the connector. Required.
-
-#### Example
-{: #backup-recovery-data-source-connector-logs-examples}
-
-```sh
-ibmcloud backup-recovery data-source-connector-logs \
-    --access-token exampleString
-```
-{: pre}
-### `ibmcloud backup-recovery data-source-connector-register`
-{: #backup-recovery-cli-data-source-connector-register-command}
-
-Register a data source connector with a cluster by using the supplied registration token. The registration token for the data-source connection with which this connector is to be registered has to be obtained by the user by invoking the relevant '/data-source-connections' APIs.
-
-```sh
-ibmcloud backup-recovery data-source-connector-register --registration-token REGISTRATION-TOKEN [--access-token ACCESS-TOKEN] [--connector-id CONNECTOR-ID]
-```
-
-
-#### Command options
-{: #backup-recovery-data-source-connector-register-cli-options}
-
-`--registration-token` (string)
-:   The registration token. Required.
-
-`--access-token` (string)
-:   Access token for authentication.
-
-`--connector-id` (int64)
-:   The connector's ID to be used for registration. Two connectors belonging to the same tenant are guaranteed to have different IDs.
-
-#### Example
-{: #backup-recovery-data-source-connector-register-examples}
-
-```sh
-ibmcloud backup-recovery data-source-connector-register \
-    --access-token exampleString \
-    --registration-token exampleString \
-    --connector-id 26
-```
-### `ibmcloud backup-recovery data-source-connector-status`
-{: #backup-recovery-cli-data-source-connector-status-command}
-
-Lists the data source connector status, which includes registration as well as cluster-connectivity status.
-
-```sh
-ibmcloud backup-recovery data-source-connector-status --access-token ACCESS-TOKEN
-```
-
-
-#### Command options
-{: #backup-recovery-data-source-connector-status-cli-options}
-
-`--access-token` (string)
-:   Access-token that is received from the connector. Required.
-
-#### Example
-{: #backup-recovery-data-source-connector-status-examples}
-
-```sh
-ibmcloud backup-recovery data-source-connector-status --access-token exampleString
-```
-{: pre}
-
-
-
-## Agent commands
-{: #backup-recovery-agent-cli}
-
-### `ibmcloud backup-recovery agent-download`
-{: #backup-recovery-cli-agent-download-command}
-
-Download agent for different hosts.
-
-```sh
-ibmcloud backup-recovery agent-download --xibm-tenant-id XIBM-TENANT-ID --platform PLATFORM [--linux-params (LINUX-PARAMS | @LINUX-PARAMS-FILE) | --linux-params-package-type LINUX-PARAMS-PACKAGE-TYPE]
-```
-
-
-#### Command options
-{: #backup-recovery-agent-download-cli-options}
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`--platform` (string)
-:   Specifies the platform for which the agent needs to be downloaded. Required.
-
-    Allowable values are: `kWindows`, `kLinux`.
-
-`--linux-params` (string)
-:   Linux agent parameters. It can also be a path to a JSON file.
-
-`--linux-params-package-type` (string)
-:   Specifies the type of installer.
-
-    Allowable values are: `kScript`, `kRPM`, `kSuseRPM`, `kDEB`, `kPowerPCRPM`.
-
-`--output-file` (string)
-:   Filename/path to write the resulting output to.
-
-#### Examples
-{: #backup-recovery-agent-download-examples}
-
-```sh
-ibmcloud backup-recovery agent-download \
-    --xibm-tenant-id tenantId \
-    --platform kWindows \
-    --linux-params '{"packageType": "kScript"}' \
-    --output-file tempdir/example-output.txt
-```
-{: pre}
-
-Alternatively, granular options are available for the subfields of JSON string options:
-```sh
-ibmcloud backup-recovery agent-download \
-    --xibm-tenant-id tenantId \
-    --platform kWindows \
-    --linux-params-package-type kScript \
-    --output-file tempdir/example-output.txt
-```
-{: pre}
-
-## Data source connector commands
-{: #backup-recovery-data-source-connector-commands-cli}
-
-### `ibmcloud backup-recovery connector-metadata-get`
-{: #backup-recovery-cli-connector-metadata-get-command}
-
-Get information about the available connectors.
-
-```sh
-ibmcloud backup-recovery connector-metadata-get --xibm-tenant-id XIBM-TENANT-ID
-```
-
-
-#### Command options
-{: #backup-recovery-connector-metadata-get-cli-options}
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-#### Example
-{: #backup-recovery-connector-metadata-get-examples}
-
-```sh
-ibmcloud backup-recovery connector-metadata-get \
-    --xibm-tenant-id tenantId
-```
-{: pre}
-
-## Object commands
-{: #backup-recovery-object-cli}
-
-### `ibmcloud backup-recovery object-snapshots-list`
-{: #backup-recovery-cli-object-snapshots-list-command}
-
-List the snapshots for a given object.
-
-```sh
-ibmcloud backup-recovery object-snapshots-list --id ID --xibm-tenant-id XIBM-TENANT-ID [--from-time-usecs FROM-TIME-USECS] [--to-time-usecs TO-TIME-USECS] [--run-start-from-time-usecs RUN-START-FROM-TIME-USECS] [--run-start-to-time-usecs RUN-START-TO-TIME-USECS] [--snapshot-actions SNAPSHOT-ACTIONS] [--run-types RUN-TYPES] [--protection-group-ids PROTECTION-GROUP-IDS] [--run-instance-ids RUN-INSTANCE-IDS] [--region-ids REGION-IDS] [--object-action-keys OBJECT-ACTION-KEYS]
-```
-
-
-#### Command options
-{: #backup-recovery-object-snapshots-list-cli-options}
-
-`--id` (int64)
-:   Specifies the id of the Object. Required.
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`--from-time-usecs` (int64)
-:   Specifies the timestamp in the Unix time epoch in microseconds to filter Object's snapshots that were taken after this value.
-
-`--to-time-usecs` (int64)
-:   Specifies the timestamp in the Unix time epoch in microseconds to filter Object's snapshots that were taken before this value.
-
-`--run-start-from-time-usecs` (int64)
-:   Specifies the timestamp in Unix time epoch in microseconds to filter Object's snapshots that were run after this value.
-
-`--run-start-to-time-usecs` (int64)
-:   Specifies the timestamp in the Unix time epoch in microseconds to filter Object's snapshots, which were run before this value.
-
-`--snapshot-actions` ([]string)
-:   Specifies a list of recovery actions. Only snapshots that apply to these actions will be returned.
-
-    Allowable list items are: `RecoverVMs`, `RecoverFiles`, `InstantVolumeMount`, `RecoverVmDisks`, `MountVolumes`, `RecoverVApps`, `RecoverApps`, `RecoverNasVolume`, `RecoverPhysicalVolumes`, `RecoverSystem`, `RecoverSanVolumes`, `RecoverNamespaces`, `RecoverObjects`, `DownloadFilesAndFolders`, `RecoverPublicFolders`, `RecoverVAppTemplates`, `RecoverMailbox`, `RecoverOneDrive`, `RecoverMsTeam`, `RecoverMsGroup`, `RecoverSharePoint`, `ConvertToPst`, `RecoverSfdcRecords`, `DownloadChats`, `RecoverMailboxCSM`, `RecoverOneDriveCSM`, `RecoverSharePointCSM`.
-
-`--run-types` ([]string)
-:   Filter by run type. Only protection runs matching the specified types will be returned. By default, CDP hydration snapshots are not included unless explicitly queried by using this field.
-
-    Allowable list items are: `kRegular`, `kFull`, `kLog`, `kSystem`, `kHydrateCDP`, `kStorageArraySnapshot`.
-
-`--protection-group-ids` ([]string)
-:   If specified, this returns only the snapshots of the specified object ID, which belong to the provided protection group IDs.
-
-`--run-instance-ids` ([]int64)
-:   Filter by a list of run instance IDs. If specified, only snapshots that are created by these protection runs will be returned.
-
-`--region-ids` ([]string)
-:   Filter by a list of region IDs.
-
-`--object-action-keys` ([]string)
-:   Filter by ObjectActionKey, which uniquely represents the protection of an object. An object can be protected in multiple ways but at most once for a given combination of ObjectActionKey. When specified, only snapshots matching the given action keys are returned for the corresponding object.
-
-    Allowable list items are: `kVMware`, `kHyperV`, `kKVM`, `kAcropolis`, `kPhysical`, `kPhysicalFiles`, `kGPFS`, `kElastifile`, `kNetapp`, `kGenericNas`, `kIsilon`, `kFlashBlade`, `kPure`, `kIbmFlashSystem`, `kSQL`, `kExchange`, `kAD`, `kOracle`, `kView`, `kRemoteAdapter`, `kO365`, `kO365PublicFolders`, `kO365Teams`, `kO365Group`, `kO365Exchange`, `kO365OneDrive`, `kO365Sharepoint`, `kKubernetes`, `kCassandra`, `kMongoDB`, `kCouchbase`, `kHdfs`, `kHive`, `kHBase`, `kSAPHANA`, `kUDA`, `kSfdc`, `kO365ExchangeCSM`, `kO365OneDriveCSM`, `kO365SharepointCSM`.
-
-#### Example
-{: #backup-recovery-object-snapshots-list-examples}
-
-```sh
-ibmcloud backup-recovery object-snapshots-list \
-    --id 26 \
-    --xibm-tenant-id tenantId \
-    --from-time-usecs 26 \
-    --to-time-usecs 26 \
-    --run-start-from-time-usecs 26 \
-    --run-start-to-time-usecs 26 \
-    --snapshot-actions RecoverVMs,RecoverFiles,InstantVolumeMount,RecoverVmDisks,MountVolumes,RecoverVApps,RecoverApps,RecoverNasVolume,RecoverPhysicalVolumes,RecoverSystem,RecoverSanVolumes,RecoverNamespaces,RecoverObjects,DownloadFilesAndFolders,RecoverPublicFolders,RecoverVAppTemplates,RecoverMailbox,RecoverOneDrive,RecoverMsTeam,RecoverMsGroup,RecoverSharePoint,ConvertToPst,RecoverSfdcRecords,DownloadChats,RecoverMailboxCSM,RecoverOneDriveCSM,RecoverSharePointCSM \
-    --run-types kRegular,kFull,kLog,kSystem,kHydrateCDP,kStorageArraySnapshot \
-    --protection-group-ids protectionGroupId1 \
-    --run-instance-ids 26,27 \
-    --region-ids regionId1 \
-    --object-action-keys kVMware,kHyperV,kKVM,kAcropolis,kPhysical,kPhysicalFiles,kGPFS,kElastifile,kNetapp,kGenericNas,kIsilon,kFlashBlade,kPure,kIbmFlashSystem,kSQL,kExchange,kAD,kOracle,kView,kRemoteAdapter,kO365,kO365PublicFolders,kO365Teams,kO365Group,kO365Exchange,kO365OneDrive,kO365Sharepoint,kKubernetes,kCassandra,kMongoDB,kCouchbase,kHdfs,kHive,kHBase,kSAPHANA,kUDA,kSfdc,kO365ExchangeCSM,kO365OneDriveCSM,kO365SharepointCSM
-```
-{: pre}
-
 ## Recovery commands
 {: #backup-recovery-recovery-commands-cli}
 
@@ -3885,6 +5002,8 @@ ibmcloud backup-recovery indexed-file-download \
     --length 26
 ```
 {: pre}
+
+
 
 ## Search commands
 {: #backup-recovery-search-cli}
@@ -4808,1124 +5927,3 @@ ibmcloud backup-recovery protected-objects-search \
     --use-cached-data=true
 ```
 {: pre}
-
-## Provider-instances
-{: #backup-recovery-provider-instances-cli}
-
-List all the Provider Instances with details. The API returns the detailed listing of provider instances. The providers are responsible for managing the life cycle of instances and this API only intends to provide metadata information about the instances.
-
-```sh
-ibmcloud backup-recovery provider-instances [--instance-ids INSTANCE-IDS] [--regions REGIONS] [--include-service-instance-status=INCLUDE-SERVICE-INSTANCE-STATUS]
-```
-
-
-### Command options
-{: #backup-recovery-provider-instances-cli-options}
-
-`--instance-ids` ([]string)
-:   List of Provider Instance IDs to filter on.
-
-`--regions` ([]string)
-:   List of regions to filter Provider Instances on.
-
-`--include-service-instance-status` (bool)
-:   Bool flag to check whether to include other details like cluster details and software version along with status for the service instances. The default value is false.
-
-### Example
-{: #backup-recovery-provider-instances-examples}
-
-```sh
-ibmcloud backup-recovery provider-instances \
-    --instance-ids exampleString,anotherTestString \
-    --regions exampleString,anotherTestString \
-    --include-service-instance-status=false
-```
-{: pre}
-
-## Management console commands
-{: #backup-recovery-console-resources-cli}
-
-Commands for Management Console resources.
-
-```sh
-ibmcloud backup-recovery management-console --help
-```
-
-### `ibmcloud backup-recovery management-console resources-list`
-{: #backup-recovery-cli-console-resources-list-command}
-
-Get different kinds of resources available that are discovered on Management Console. These values can be used for filtering options.
-
-```sh
-ibmcloud backup-recovery management-console resources-list --resource-type RESOURCE-TYPE
-```
-
-#### Command options
-{: #backup-recovery-console-resources-list-cli-options}
-
-`--resource-type` (string)
-:   Required. Specifies the type of the resource. Allowable values are: Policies, ProtectionGroups, RegisteredSources, MessageCodeMappings.
-
-#### Example
-{: #backup-recovery-console-resources-list-examples}
-
-```sh
- ibmcloud backup-recovery management-console resources-list \
-    --resource-type Policies
-```
-{: pre}
-
-### `ibmcloud backup-recovery management-console components-get`
-{: #backup-recovery-cli-console-components-get-command}
-
-Get information about a Report component.
-
-```sh
-ibmcloud backup-recovery management-console components-get --id ID
-```
-
-#### Command options
-{: #backup-recovery-console-components-get-cli-options}
-
-`--id` (string)
-:   Specifies the id of the report component. Required.
-
-#### Example
-{: #backup-recovery-console-components-get-examples}
-
-```sh
-ibmcloud backup-recovery management-console components-get \
-    --id exampleString
-```
-{: pre}
-
-### `ibmcloud backup-recovery management-console components-list`
-{: #backup-recovery-cli-console-components-list-command}
-
-Fetches a list of all report components accessible by the logged in user.
-
-```sh
-ibmcloud backup-recovery management-console components-list [--ids IDS]
-```
-
-#### Command options
-{: #backup-recovery-console-components-list-cli-options}
-
-`--ids` ([]string)
-:   Specifies the ids of the report component to fetch.
-
-#### Example
-{: #backup-recovery-console-components-list-examples}
-
-```sh
-ibmcloud backup-recovery management-console components-list \
-    --ids exampleString,anotherTestString
-```
-{: pre}
-
-### `ibmcloud backup-recovery management-console components-preview`
-{: #backup-recovery-cli-console-components-get-preview-command}
-
-Get preview for a component specified by Id.
-
-```sh
-ibmcloud backup-recovery management-console components-preview --id ID [--filters FILTERS | @FILTERS-FILE] [--limit (LIMIT | @LIMIT-FILE) | --limit-from LIMIT-FROM --limit-size LIMIT-SIZE] [--sort SORT | @SORT-FILE] [--timezone TIMEZONE]
-```
-
-#### Command options
-{: #backup-recovery-console-components-get-preview-cli-options}
-
-`--id` (string)
-:   Specifies the id of the component. Required.
-
-`--filters` (string)
-:   Specifies list of global filters that are applicable to given components in the report. It should be a JSON string or a path to a JSON file.
-
-`--limit` (string)
-:   Specifies the parameters to limit the resulting dataset. It should be a JSON string or a path to a JSON file.
-
-`--limit-from` (int)
-:   Specifies the offset to which the resulting data will be skipped before applying the size parameter. For example, if dataset size is 10 objects, from=2 and size=5, then from 10 objects only 5 objects are returned starting from offset 2 i.e., 2 to 7. If not specified, then none of the objects are skipped.
-
-`--limit-size` (int)
-:   Specifies the number of objects to be returned from the offset specified. The minimum value is 1.
-
-`--sort` (string)
-:   Specifies the sorting (ordering) parameters to be applied to the resulting data. It should be a JSON string or a path to a JSON file.
-
-`--timezone` (string)
-:   Specifies the time zone of the user. If nil, defaults to UTC. The time that is specified should be a location name in the IANA time zone database, for example, 'America/Los_Angeles'.
-
-#### Example
-{: #backup-recovery-console-components-get-preview-examples}
-
-```sh
-ibmcloud backup-recovery management-console components-preview \
-    --id exampleString \
-    --filters '[{"attribute": "exampleString", "filterType": "In", "inFilterParams": {"attributeDataType": "Bool", "attributeLabels": ["exampleString","anotherTestString"], "boolFilterValues": [true,false], "int32FilterValues": [38,39], "int64FilterValues": [26,27], "stringFilterValues": ["exampleString","anotherTestString"]}, "rangeFilterParams": {"lowerBound": 26, "upperBound": 26}, "systemsFilterParams": {"systemIds": ["exampleString","anotherTestString"], "systemNames": ["exampleString","anotherTestString"]}, "timeRangeFilterParams": {"dateRange": "Last1Hour", "durationHours": 26, "lowerBound": 26, "upperBound": 26}}]' \
-    --limit '{"from": 38, "size": 1}' \
-    --sort '[{"attribute": "exampleString", "desc": true}]' \
-    --timezone exampleString
-```
-{: pre}
-
-### `ibmcloud backup-recovery management-console report-type`
-{: #backup-recovery-cli-management-console-report-type-command}
-
-Fetches list of properties of a report type.
-
-```sh
-  ibmcloud backup-recovery management-console report-type --report-type REPORT-TYPE
-```
-
-#### Command options
-{: #backup-recovery-management-console-report-type-cli-options}
-
-`--report-type` (string)
-:   Required. Specifies the report type. Allowable values are: Failures, ProtectedUnprotectedObjects, ProtectedObjects, ProtectionActivity, ProtectionGroupSummary, ProtectionRuns, ProtectionRunsTrend, Recovery.
-
-#### Example
-{: #backup-recovery-management-console-report-type-examples}
-
-```sh
-  ibmcloud backup-recovery management-console report-type \
-    --report-type Failures
-```
-{: pre}
-
-### `ibmcloud backup-recovery management-console export-report`
-{: #backup-recovery-cli-management-console-export-report-command}
-
-Export a configured report.
-
-```sh
-  ibmcloud backup-recovery management-console export-report --id ID [--async=ASYNC] [--filters FILTERS | @FILTERS-FILE] [--layout LAYOUT] [--report-format REPORT-FORMAT] [--timezone TIMEZONE]
-```
-
-#### Command options
-{: #backup-recovery-management-console-export-report-cli-options}
-
-`--async` (boolean)
-:   Specifies whether the report should be generated asynchronously.
-
-`--filters` (string)
-:   Specifies a list of global filters that are applicable to given components in the report. It should be a JSON string or a path to a JSON file.
-
-`--id` (string)
-:   Required. Specifies the id of the report.
-
-`--layout` (string)
-:   The layout of the report that needs to be exported.
-
-`--output-file` (string)
-:   Filename/path to write the resulting output to.
-
-`--report-format` (string)
-:   The format in which the report needs to be exported. Allowable values are: XLS, CSV.
-
-`--timezone` (string)
-:   Specifies the time zone of the user. If nil, defaults to UTC. The time that is specified should be a location name in the IANA time zone database, for example, 'America/Los_Angeles'.
-
-#### Example
-{: #backup-recovery-management-console-export-report-examples}
-
-```sh
-  ibmcloud backup-recovery management-console export-report \
-    --id exampleString \
-    --async=true \
-    --filters '[{"attribute": "exampleString", "filterType": "In", "inFilterParams": {"attributeDataType": "Bool", "attributeLabels": ["exampleString","anotherTestString"], "boolFilterValues": [true,false], "int32FilterValues": [38,39], "int64FilterValues": [26,27], "stringFilterValues": ["exampleString","anotherTestString"]}, "rangeFilterParams": {"lowerBound": 26, "upperBound": 26}, "systemsFilterParams": {"systemIds": ["exampleString","anotherTestString"], "systemNames": ["exampleString","anotherTestString"]}, "timeRangeFilterParams": {"dateRange": "Last1Hour", "durationHours": 26, "lowerBound": 26, "upperBound": 26}}]' \
-    --layout exampleString \
-    --report-format XLS \
-    --timezone exampleString \
-    --output-file tempdir/example-output.txt
-```
-{: pre}
-
-### `ibmcloud backup-recovery management-console reports-preview`
-{: #backup-recovery-cli-management-console-reports-preview-command}
-
-Get preview of a configured report.
-
-```sh
-  ibmcloud backup-recovery management-console reports-preview --id ID [--component-ids COMPONENT-IDS] [--filters FILTERS | @FILTERS-FILE] [--timezone TIMEZONE]
-```
-
-#### Command options
-{: #backup-recovery-management-console-reports-preview-cli-options}
-
-`--component-ids` (string)
-:   Specifies a list of components ids to be evaluated for the given report. If not specified, then all the components are evaluated.
-
-`--filters` (string)
-:   Specifies a list of global filters that are applicable to given components in the report. It should be a JSON string or a path to a JSON file.
-
-`--id` (string)
-:   Required. Specifies the id of the report.
-
-`--timezone` (string)
-:   Specifies the time zone of the user. If nil, defaults to UTC. The time specified should be a location name in the IANA time zone database, for example, 'America/Los_Angeles'.
-
-#### Example
-{: #backup-recovery-management-console-reports-preview-examples}
-
-```sh
-  ibmcloud backup-recovery management-console reports-preview \
-    --id exampleString \
-    --component-ids exampleString,anotherTestString \
-    --filters '[{"attribute": "exampleString", "filterType": "In", "inFilterParams": {"attributeDataType": "Bool", "attributeLabels": ["exampleString","anotherTestString"], "boolFilterValues": [true,false], "int32FilterValues": [38,39], "int64FilterValues": [26,27], "stringFilterValues": ["exampleString","anotherTestString"]}, "rangeFilterParams": {"lowerBound": 26, "upperBound": 26}, "systemsFilterParams": {"systemIds": ["exampleString","anotherTestString"], "systemNames": ["exampleString","anotherTestString"]}, "timeRangeFilterParams": {"dateRange": "Last1Hour", "durationHours": 26, "lowerBound": 26, "upperBound": 26}}]' \
-    --timezone exampleString
-```
-{: pre}
-
-### `ibmcloud backup-recovery management-console reports-get`
-{: #backup-recovery-cli-management-console-reports-get-command}
-
-Get a report for a given id.
-
-```sh
-  ibmcloud backup-recovery management-console reports-get --id ID
-```
-
-#### Command options
-{: #backup-recovery-management-console-reports-get-cli-options}
-
-`--id` (string)
-:   Required. Specifies the id of the report.
-
-#### Example
-{: #backup-recovery-management-console-reports-get-examples}
-
-```sh
-  ibmcloud backup-recovery management-console reports-get \
-    --id exampleString
-```
-{: pre}
-
-### `ibmcloud backup-recovery management-console reports-list`
-{: #backup-recovery-cli-management-console-reports-list-command}
-
-Fetches list of all reports accessible by logged in user.
-
-```sh
-  ibmcloud backup-recovery management-console reports-list [--ids IDS] [--user-context USER-CONTEXT]
-```
-
-#### Command options
-{: #backup-recovery-management-console-reports-list-cli-options}
-
-`--ids` (string)
-:   Specifies the ids of reports to fetch.
-
-`--user-context` (string)
-:   Specifies the user context to filter reports. Allowable values are: IBMBaaS.
-
-#### Example
-{: #backup-recovery-management-console-reports-list-examples}
-
-```sh
-  ibmcloud backup-recovery management-console reports-list \
-    --ids exampleString,anotherTestString \
-    --user-context IBMBaaS
-```
-{: pre}
-
-## Connector-agent commands
-{: #backup-recovery-connector-agent-cli}
-
-Commands for ConnectorAgent resource.
-
-```sh
-ibmcloud backup-recovery connector-agent [action]
-```
-
-### `ibmcloud backup-recovery connector-agent list`
-{: #backup-recovery-cli-connector-agent-list-command}
-
-List the connector agents for a given tenant based on filters on connection names or connection IDs (not both). If no filters are provided, it lists all agents for that tenant. Upon errors, partial results are not populated.
-
-```sh
-ibmcloud backup-recovery connector-agent list --xibm-tenant-id XIBM-TENANT-ID --tenant-id TENANT-ID [--connection-names CONNECTION-NAMES] [--connection-ids CONNECTION-IDS]
-```
-
-#### Command options
-{: #backup-recovery-connector-agent-list-cli-options}
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-`--tenant-id` (string)
-:   Specifies the ID of the tenant for which the connector agents are to be fetched. Required.
-
-`--connection-names` ([]string)
-:   Specifies the connection names whose connector agents are to be fetched.
-
-`--connection-ids` ([]int64)
-:   Specifies the connection IDs whose connector agents are to be fetched.
-
-#### Example
-{: #backup-recovery-connector-agent-list-examples}
-
-```sh
-ibmcloud backup-recovery connector-agent list \
-    --xibm-tenant-id tenantId \
-    --tenant-id exampleString \
-    --connection-names exampleString,anotherTestString \
-    --connection-ids 26,27
-```
-{: pre}
-
-### `ibmcloud backup-recovery connector-agent config-get`
-{: #backup-recovery-cli-connector-agent-config-get-command}
-
-Get the configuration, containing JWT registration token, for claiming a connector agent to the DataProtect cluster.
-
-```sh
-ibmcloud backup-recovery connector-agent config-get --xibm-tenant-id XIBM-TENANT-ID
-```
-
-#### Command options
-{: #backup-recovery-connector-agent-config-get-cli-options}
-
-`--xibm-tenant-id` (string)
-:   Specifies the unique id of the tenant. Required.
-
-#### Example
-{: #backup-recovery-connector-agent-config-get-examples}
-
-```sh
-ibmcloud backup-recovery connector-agent config-get \
-    --xibm-tenant-id tenantId
-```
-{: pre}
-
-### `ibmcloud backup-recovery connector-agent register`
-{: #backup-recovery-cli-connector-agent-register-command}
-
-Register a connector agent with a backup instance using the supplied registration token. The registration token for the connector agent with which this is to be registered has to be obtained by invoking the relevant `/connector-agents` APIs on the backup instance. When a duplicate registration is attempted, this API returns success with a header indicating that it was already registered.
-
-```sh
-ibmcloud backup-recovery connector-agent register --registration-token REGISTRATION-TOKEN --connection-name CONNECTION-NAME [--join-existing-connection=JOIN-EXISTING-CONNECTION]
-```
-
-#### Command options
-{: #backup-recovery-connector-agent-register-cli-options}
-
-`--registration-token` (string)
-:   The JWT registration token. A single token can be used to register multiple connector agents in that tenant. By default, the token is valid for 24 hours. Required.
-
-`--connection-name` (string)
-:   Specifies the name to be associated with the connector agent. This must be unique within the tenant to which this connector agent is registered. Required.
-
-`--join-existing-connection` (bool)
-:   Whether this agent is joining a connection that was already claimed by a previous registration (for example, another agent in the same cluster for clustered sources). When true, the server adds this agent to the existing connection instead of rejecting the request as a duplicate. If the connection does not yet exist, a new one is created regardless of this flag. The default value is false.
-
-#### Example
-{: #backup-recovery-connector-agent-register-examples}
-
-```sh
-ibmcloud backup-recovery connector-agent register \
-    --registration-token exampleString \
-    --connection-name exampleString \
-    --join-existing-connection=false
-```
-{: pre}
-
-
-
-### `ibmcloud backup-recovery access-token-generate --help`
-{: #backup-recovery-cli-access-generate-help-command}
-
-access-token-generate - No Privileges Required
-
-The POST request returns an access token and type in the response that is generated by the BRS Cluster. The generated token is valid for 24 hours. If a request is made with an expired token, the `Token expired` error message is returned.
-
-
-
-```sh
-ibmcloud backup-recovery access-token-generate [--certificate CERTIFICATE] [--domain DOMAIN] [--otp-code OTP-CODE] [--otp-type OTP-TYPE] [--password PASSWORD] [--private-key PRIVATE-KEY] [--username USERNAME]
-```
-
-#### Command options
-{: #backup-recovery-access-generate-cli-options}
-
-`--certificate` (string)
-:   Specifies the certificate for logging in the cert base auth cluster.
-
-`--domain` (string)
-:   Specifies the domain the user is logging in to. For a Local user model, the domain is always LOCAL. For LDAP/AD user models, the domain will map to an LDAP connection string. A user is uniquely identified by a combination of username and domain. If this is not set, LOCAL is assumed.
-
-`--otp-code` (string)
-:   Specifies OTP code for MFA verification.
-
-`--otp-type` (string)
-:   Specifies OTP type for MFA verification. `Totp` implies the code is TOTP. `Email` implies the code is email OTP. Allowable values are: Totp, Email.
-
-`--password` (string)
-:   Specifies the password of the BRS user account.
-
-`--private-key` (string)
-:   Specifies the matching private key of the above certificate.
-
-`--username` (string)
-:   Specifies the login name of the BRS user.
-
-#### Example
-{: #backup-recovery-access-generate-examples}
-
-```sh
-ibmcloud backup-recovery access-token-generate \
-    --certificate exampleString \
-    --domain exampleString \
-    --otp-code exampleString \
-    --otp-type Totp \
-    --password exampleString \
-    --private-key exampleString \
-    --username exampleString
-```
-{: pre}
-
-
-
-## End-to-end example: Kubernetes backup and recovery
-{: #backup-recovery-k8s-end-to-end-example}
-
-This section demonstrates a complete, end-to-end workflow for protecting a Kubernetes (IKS/ROKS) cluster by using the {{site.data.keyword.baas_full_notm}} CLI.
-The example covers cluster registration, policy creation, backup execution, recovery, and clean up.
-{: .shortdesc}
-
-### Prerequisites
-{: #backup-recovery-k8s-example-prereqs}
-
-Before you begin, ensure that you have the following:
-
-* {{site.data.keyword.cloud_notm}} CLI installed - verify with:
-  ```sh
-  ibmcloud --version
-  ```
-  {: pre}
-
-* `backup-recovery` CLI plug-in installed - verify with:
-  ```sh
-  ibmcloud plugin list | grep backup-recovery
-  ```
-  {: pre}
-
-  If not installed, run:
-  ```sh
-  ibmcloud plugin install backup-recovery
-  ```
-  {: pre}
-
-* `kubectl` configured for the source/target Kubernetes cluster - verify with:
-  ```sh
-  kubectl version --client
-  kubectl get nodes
-  ```
-  {: pre}
-
-* Access to {{site.data.keyword.cloud_notm}} instance.
-* IAM API key for authentication.
-
-### Step 1: Log in to IBM Cloud
-{: #backup-recovery-k8s-example-step1}
-
-Log in to {{site.data.keyword.cloud_notm}} by using Single Sign-On (SSO).
-
-```sh
-ibmcloud login --sso
-```
-{: pre}
-
-### Step 2: Configure the service URL
-{: #backup-recovery-k8s-example-step2}
-
-Set the service URL for your Backup & Recovery instance. For more information about service URLs and how to retrieve them, see [Understanding service-url](#backup-recovery-service-url-explained).
-
-```sh
-ibmcloud backup-recovery config set service-url 'https://<instance-id>.<region>.backup-recovery.cloud.ibm.com/v2'
-```
-{: pre}
-
-Replace `<instance-id>` with your Backup & Recovery instance ID and `<region>` with your IBM Cloud region (for example, `us-east`, `eu-de`, `eu-gb`).
-
-### Step 3: Set the IAM API key
-{: #backup-recovery-k8s-example-step3}
-
-Export your IAM API key as an environment variable for authentication.
-
-```sh
-export BACKUP_RECOVERY_APIKEY=<iam-api-key>
-```
-{: pre}
-
-Replace `<iam-api-key>` with your actual IAM API key.
-
-### Step 4: Create a data source connection
-{: #backup-recovery-k8s-example-step4}
-
-Create a data source connection for your Kubernetes cluster deployment platform. This connection is required to access your Kubernetes cluster and its resources.
-
-**Using CLI:**
-
-```sh
-ibmcloud backup-recovery data-source-connection create \
-  --connection-name "data-source-connection-cli" \
-  --xibm-tenant-id "8x7y9z2a3b/" \
-  --connection-env-type kRoksVpc
-```
-{: pre}
-
-Replace `kRoksVpc` with the appropriate environment type for your cluster (`kRoksVpc`, `kRoksClassic`, `kIksVpc`, or `kIksClassic`).
-
-#### Sample output
-{: #backup-recovery-k8s-example-step4-output}
-
-```text
-connectionId        4521789036542187520
-connectionName      data-source-connection-cli
-registrationToken   eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJjbHVzdGVyX2VuZHBv....
-tenantId            8x7y9z2a3b/
-```
-{: codeblock}
-
-**Important:** Save the `registrationToken` from the output. This token is used in Step 5 when installing the data source connector with the helm command.
-
-**Using Console (Alternative):**
-
-For detailed instructions, see [Creating a data source connection](/docs/backup-recovery?topic=backup-recovery-data-source-connector-iks-roks#data-source-connector-iks-roks-create-data-source-connection).
-
-1. Access the {{site.data.keyword.baas_full_notm}} instance dashboard
-2. Go to **Dashboard** > **System** > **Data Source Connections**
-3. Check whether an existing connection is available for your deployment platform. If yes, you can use it and skip to Step 5
-4. To create a new connection, click **New Connection**
-5. In the **Create data source connection** wizard:
-   - Select the **Deployment Platform** that matches your cluster (for example, ROKS VPC, IKS VPC, ROKS classic, IKS classic)
-   - Click **Create**
-
-After creating the connection, record the `connectionId` for use in Step 7 and the `registrationToken` for use in Step 5.
-
-### Step 5: Install the data source connector
-{: #backup-recovery-k8s-example-step5}
-
-Install the data source connector on your Kubernetes cluster. For detailed instructions, see [Creating a data source connection](/docs/backup-recovery?topic=backup-recovery-data-source-connector-iks-roks#data-source-connector-iks-roks-create-data-source-connection).
-
-### Step 6: Create a bearer token for Kubernetes cluster
-{: #backup-recovery-k8s-example-step6}
-
-Create a bearer token that will be used as the `clientPrivateKey` value during cluster registration. For detailed instructions, see [How to create a bearer token for a Kubernetes or OpenShift cluster](/docs/backup-recovery?topic=backup-recovery-data-source-connector-iks-roks#data-source-connector-iks-roks-create-bearer-token-cluster).
-
-Save the output token value. This is used as the `clientPrivateKey` parameter in Step 8 when registering the Kubernetes cluster.
-
-### Step 7: Identify the data source connection
-{: #backup-recovery-k8s-example-step7}
-
-Retrieve the data source connection details by filtering by connection name. This connection is used for Kubernetes cluster registration.
-
-```sh
-ibmcloud backup-recovery data-source-connection list \
-  --connection-names "<your_connection_name>" \
-  --xibm-tenant-id '<your_tenant_id>' \
-  --output json
-```
-{: pre}
-
-#### Sample output
-{: #backup-recovery-k8s-example-step7-output}
-
-```json
-{
-  "connections": [
-    {
-      "connectionId": "9876543210987654321",
-      "connectionName": "roks-vpc-connection",
-      "connectionEnvType": "kRoksVpc",
-      "connectorIds": ["5432109876543210"],
-      "tenantId": "abc123xyz/",
-      "connectivityStatus": {
-        "isConnected": true
-      }
-    }
-  ]
-}
-```
-{: codeblock}
-
-From the output, locate and record the `connectionId` value. This ID is used in Step 8 when registering the Kubernetes cluster. In this example, the connection ID is:
-
-* **Connection ID:** `9876543210987654321`
-
-### Step 8: Register the Kubernetes cluster
-{: #backup-recovery-k8s-example-step8}
-
-Register the Kubernetes (ROKS) cluster as a protection source. This step deploys the Velero components and {{site.data.keyword.baas_full}} data mover into the cluster.
-
-Before running the registration command, retrieve your cluster's API endpoint. For detailed instructions, see [How to get the Kubernetes or OpenShift cluster endpoint](/docs/backup-recovery?topic=backup-recovery-data-source-connector-iks-roks#how-to-get-iks-roks-endpoint).
-
-Now register the cluster by using the connection ID from Step 7, the bearer token from Step 6, and the cluster endpoint:
-
-```sh
-ibmcloud backup-recovery protection-source register \
-  --xibm-tenant-id "<your_tenant_id>" \
-  --environment "kKubernetes" \
-  --name "test-registration-new" \
-  --data-source-connection-id "connectionId_from_step_5" \
-  --kubernetes-params '{
-    "endpoint": "cluster_endpoint_from_ibm_cloud_console",
-    "clientPrivateKey": "<bearer_token_from_step_4>",
-    "kubernetesDistribution": "kROKS",
-    "datamoverServiceType": "kHostPort"
-  }' \
-  --output json
-```
-{: pre}
-
-Replace `<bearer_token_from_step_6>` with the actual bearer token value you retrieved in Step 6.
-
-#### Sample output
-{: #backup-recovery-k8s-example-step8-output}
-
-```json
-{
-  "id": 67565,
-  "environment": "kKubernetes",
-  "authenticationStatus": "Pending",
-  "registrationTimeMsecs": 1775647251544,
-  "sourceInfo": {
-    "name": "https://c102.private.eu-es.containers.cloud.ibm.com:30339",
-    "objectType": "kCluster",
-    "uuid": "a1b2c3d4-e5f6-7890-abcd-ef1234567890"
-  }
-}
-```
-{: codeblock}
-
-### Step 9: (Optional) Verify agent deployment in the cluster
-{: #backup-recovery-k8s-example-step9}
-
-Confirm that the backup agents are running.
-
-```sh
-kubectl get ns | grep brs
-```
-{: pre}
-
-#### Sample output
-{: #backup-recovery-k8s-example-step9-output1}
-
-```text
-brs-backup-agent-6b094462-26aa-4346-95bf-09d2409520d5   Active   2m
-ibm-brs-dsc                                           Active   6d
-```
-{: codeblock}
-
-```sh
-kubectl get all -n brs-backup-agent-6b094462-26aa-4346-95bf-09d2409520d5
-```
-{: pre}
-
-#### Sample output
-{: #backup-recovery-k8s-example-step9-output2}
-
-```text
-pod/cohesity-dm-26mlb       1/1 Running
-pod/cohesity-dm-5c9r8       1/1 Running
-pod/velero-7b5b677f7c-qfphn 1/1 Running
-daemonset.apps/cohesity-dm  3/3 Ready
-deployment.apps/velero     1/1 Ready
-```
-{: codeblock}
-
-Expected components include:
-
-* DaemonSet pods
-* Deployment
-
-### Step 10: Create a protection policy
-{: #backup-recovery-k8s-example-step10}
-
-Create a backup policy with a daily incremental schedule and a two-week retention period.
-
-```sh
-ibmcloud backup-recovery protection-policy create \
-  --xibm-tenant-id "<your_tenant_id>" \
-  --name "test-backup-policy-2" \
-  --backup-policy \
-'{
-  "regular": {
-    "incremental": {
-      "schedule": {
-        "daySchedule": {
-          "frequency": 1
-        },
-        "unit": "Days"
-      }
-    },
-    "retention": {
-      "duration": 2,
-      "unit": "Weeks"
-    },
-    "primaryBackupTarget": {
-      "useDefaultBackupTarget": true
-    }
-  }
-}' \
-  --retry-options \
-'{
-  "retries": 3,
-  "retryIntervalMins": 5
-}' \
-  --output json
-```
-{: pre}
-
-#### Sample output
-{: #backup-recovery-k8s-example-step10-output}
-
-```json
-{
-  "id": "1234567890123456:9876543210987:7654321",
-  "name": "test-backup-policy-2",
-  "backupPolicy": {
-    "regular": {
-      "incremental": {
-        "schedule": {
-          "unit": "Days",
-          "daySchedule": { "frequency": 1 }
-        }
-      },
-      "retention": {
-        "unit": "Weeks",
-        "duration": 2
-      }
-    }
-  }
-}
-```
-{: codeblock}
-
-From the output, locate and record the policy `id` value. This ID is used in Step 13 when creating the protection group. In this example, the policy ID is:
-
-* **Policy ID:** `1234567890123456:9876543210987:7654321`
-
-### Step 11: Verify protection policies
-{: #backup-recovery-k8s-example-step11}
-
-```sh
-ibmcloud backup-recovery protection-policy list \
-  --xibm-tenant-id "<your_tenant_id>" \
-  --output json
-```
-{: pre}
-
-#### Sample output
-{: #backup-recovery-k8s-example-step11-output}
-
-```json
-{
-  "policies": [
-    {
-      "id": "1234567890123456:9876543210987:7654321",
-      "name": "test-backup-policy-2"
-    },
-    {
-      "id": "1234567890123456:9876543210987:1111111",
-      "name": "Basic"
-    }
-  ]
-}
-```
-{: codeblock}
-
-### Step 12: List protection sources
-{: #backup-recovery-k8s-example-step12}
-
-List Kubernetes objects (namespaces, PVCs, labels) available for protection.
-
-```sh
-ibmcloud backup-recovery protection-source list \
-  --xibm-tenant-id "<your_tenant_id>" \
-  --output json
-```
-{: pre}
-
-#### Sample output
-{: #backup-recovery-k8s-example-step12-output}
-
-```json
-{
-  "protectionSources": [
-    {
-      "protectionSource": {
-        "id": 67598,
-        "name": "roks-419-reg",
-        "environment": "kKubernetes",
-        "type": "kNamespace"
-      }
-    }
-  ]
-}
-```
-{: codeblock}
-
-From the output, identify the Kubernetes objects (namespaces, PVCs, and so on) you want to protect and record their `id` values. These IDs are used in Step 13 when creating the protection group. In this example, the namespace object ID is:
-
-* **Object ID:** `67598`
-
-### Step 13: Create a protection group
-{: #backup-recovery-k8s-example-step13}
-
-Associate Kubernetes objects with the protection policy.
-
-```sh
-ibmcloud backup-recovery protection-group create \
-  --xibm-tenant-id "<your_tenant_id>" \
-  --name "test2-protection-group" \
-  --description "Protection group for test-registration cluster" \
-  --policy-id "1234567890123456:9876543210987:7654321" \
-  --environment "kKubernetes" \
-  --priority "kMedium" \
-  --qos-policy "kBackupHDD" \
-  --kubernetes-params '{
-    "objects": [
-      { "id": 67598, "backupOnlyPvc": false }
-    ],
-    "leverageCSISnapshot": false,
-    "nonSnapshotBackup": true
-  }' \
-  --output json
-```
-{: pre}
-
-#### Sample output
-{: #backup-recovery-k8s-example-step13-output}
-
-```json
-{
-  "id": "5555666677778888:1122334455667:8899000",
-  "name": "test2-protection-group",
-  "policyId": "1234567890123456:9876543210987:7654321",
-  "environment": "kKubernetes",
-  "priority": "kMedium"
-}
-```
-{: codeblock}
-
-From the output, locate and record the protection group `id` value. This ID is used in Step 14 to trigger backup runs and in Step 15 to monitor them. In this example, the protection group ID is:
-
-* **Protection Group ID:** `5555666677778888:1122334455667:8899000`
-
-### Step 14: Trigger a backup run
-{: #backup-recovery-k8s-example-step14}
-
-Start an on-demand full backup.
-
-```sh
-ibmcloud backup-recovery protection-group-run create \
-  --id "5555666677778888:1122334455667:8899000" \
-  --xibm-tenant-id "<your_tenant_id>" \
-  --run-type "kFull" \
-  --output json
-```
-{: pre}
-
-#### Sample output
-{: #backup-recovery-k8s-example-step14-output}
-
-```json
-{
-  "protectionGroupId": "5555666677778888:1122334455667:8899000",
-  "runType": "kFull",
-  "status": "Accepted"
-}
-```
-{: codeblock}
-
-### Step 15: Monitor backup runs
-{: #backup-recovery-k8s-example-step15}
-
-```sh
-ibmcloud backup-recovery protection-group-run list \
-  --id "5555666677778888:1122334455667:8899000" \
-  --xibm-tenant-id "<your_tenant_id>" \
-  --output json
-```
-{: pre}
-
-#### Sample output
-{: #backup-recovery-k8s-example-step15-output}
-
-```json
-{
-  "runs": [
-    {
-      "runType": "kFull",
-      "status": "kSuccess",
-      "startTimeUsecs": 1775642489148017
-    }
-  ]
-}
-```
-{: codeblock}
-
-Detailed view including object-level status:
-
-```sh
-ibmcloud backup-recovery protection-group-run list \
-  --id "5555666677778888:1122334455667:8899000" \
-  --xibm-tenant-id "<your_tenant_id>" \
-  --include-object-details=true \
-  --exclude-non-restorable-runs=true \
-  --num-runs 10 \
-  --output json
-```
-{: pre}
-
-### Step 16: Recover namespaces to the same cluster
-{: #backup-recovery-k8s-example-step16}
-
-```sh
-ibmcloud backup-recovery recovery create \
-  --xibm-tenant-id "<your_tenant_id>" \
-  --name "cli-test-recovery" \
-  --snapshot-environment "kKubernetes" \
-  --kubernetes-params '{
-    "recoveryAction": "RecoverNamespaces",
-    "recoverNamespaceParams": {
-      "targetEnvironment": "kKubernetes",
-      "kubernetesTargetParams": {
-        "objects": [
-          { "snapshotId": "<snapshotId>" }
-        ],
-        "renameRecoveredNamespacesParams": {
-          "prefix": "copy2"
-        },
-        "recoveryTargetConfig": {
-          "recoverToNewSource": false
-        }
-      }
-    }
-  }' \
-  --output json
-```
-{: pre}
-
-#### Sample output
-{: #backup-recovery-k8s-example-step16-output}
-
-```json
-{
-  "id": 2238894,
-  "name": "cli-test-recovery",
-  "status": "Accepted",
-  "recoveryAction": "RecoverNamespaces"
-}
-```
-{: codeblock}
-
-### Step 17: Recover namespaces to a different cluster
-{: #backup-recovery-k8s-example-step17}
-
-```sh
-ibmcloud backup-recovery recovery create \
-  --xibm-tenant-id "<your_tenant_id>" \
-  --name "cli-test-recovery-new-source" \
-  --snapshot-environment "kKubernetes" \
-  --kubernetes-params '{
-    "recoveryAction": "RecoverNamespaces",
-    "recoverNamespaceParams": {
-      "targetEnvironment": "kKubernetes",
-      "kubernetesTargetParams": {
-        "objects": [
-          { "snapshotId": "<snapshotId>" }
-        ],
-        "skipClusterCompatibilityCheck": true,
-        "renameRecoveredNamespacesParams": {
-          "prefix": "copy2"
-        },
-        "recoveryTargetConfig": {
-          "recoverToNewSource": true,
-          "newSourceConfig": {
-            "source": {
-              "id": 66974,
-              "name": "https://c106.private.useast.containers.cloud.ibm.com:31561"
-            }
-          }
-        }
-      }
-    }
-  }' \
-  --output json
-```
-{: pre}
-
-#### Sample output
-{: #backup-recovery-k8s-example-step17-output}
-
-```json
-{
-  "id": 2238942,
-  "name": "cli-test-recovery-new-source",
-  "status": "Accepted"
-}
-```
-{: codeblock}
-
-### Step 18: Cleanup (unregister the protection source) - Optional
-{: #backup-recovery-k8s-example-step18}
-
-If you want to clean up and remove the protection source, follow these steps in order:
-
-**1. Delete the protection group:**
-
-```sh
-ibmcloud backup-recovery protection-group delete \
-  --id "5555666677778888:1122334455667:8899000" \
-  --xibm-tenant-id "<your_tenant_id>"
-```
-{: pre}
-
-**2. Delete the protection policy (optional):**
-
-```sh
-ibmcloud backup-recovery protection-policy delete \
-  --id "1234567890123456:9876543210987:7654321" \
-  --xibm-tenant-id "<your_tenant_id>"
-```
-{: pre}
-
-**3. Unregister the cluster:**
-
-```sh
-ibmcloud backup-recovery protection-source registration-delete \
-  --id 67565 \
-  --xibm-tenant-id "<your_tenant_id>"
-```
-{: pre}
-
-#### Sample output
-{: #backup-recovery-k8s-example-step18-output}
-
-```text
-Are you sure you want to delete this registration? [y/N]: y
-Registration deleted successfully
-```
-{: codeblock}
-
-**4. Delete the data source connection:**
-
-```sh
-ibmcloud backup-recovery data-source-connection delete \
-  --connection-id "4521789036542187520" \
-  --xibm-tenant-id "<your_tenant_id>" \
-  --force
-```
-{: pre}
-
-**Alternative - Using Console:**
-
-If you prefer to use the console:
-1. Navigate to your Backup & Recovery instance
-2. Go to **Data Protection** > **Data Source Connections**
-3. Select the connection and delete it
-
-This completes the cleanup process. All backup data and snapshots that are associated with the protection group will be retained according to the retention policy unless explicitly deleted.
