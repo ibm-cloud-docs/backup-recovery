@@ -2,7 +2,7 @@
 
 copyright:
   years: 2026
-lastupdated: "2026-12-04"
+lastupdated: "2026-12-12"
 
 keywords: connector agent, api, registration, configuration, backup recovery
 
@@ -259,3 +259,62 @@ The following table lists common error codes that you might encounter when using
 | `DuplicateConnection` | A connection with the specified name already exists and `joinExistingConnection` is false. |
 | `UnauthorizedAccess` | The request lacks valid authentication credentials. |
 {: caption="Common error codes" caption-side="bottom"}
+
+---
+
+## Unregister a connector agent
+{: #unregister-connector-agent}
+
+A `DELETE` request to `/v1/connector-agents/registration` unregisters this connector agent from the backup instance that it is claimed by. Before you call this API, ensure that the agent is not linked to or in use by any source.
+
+When you call this API, the following actions occur:
+
+* The agent makes a best-effort request to remove its server-side record.
+* The agent clears its local certificates and claim configuration.
+* If the backend call fails or is unreachable, the agent still clears its local state.
+* If the agent is not registered, the request also succeeds.
+* The agent restarts briefly and comes back idle and unclaimed, ready to be registered again with a fresh claim.
+
+**Syntax**
+
+```http
+DELETE /v1/connector-agents/registration
+```
+{: codeblock}
+
+**Example request**
+
+```http
+DELETE /v1/connector-agents/registration HTTP/1.1
+Authorization: Bearer {apiKey}
+Host: <BACKUP_RECOVERY_URL>
+```
+{: codeblock}
+
+**Example response**
+
+The API returns a `204 No Content` response on success. The connector agent's local certificates and claim configuration are removed.
+
+```http
+HTTP/1.1 204 No Content
+```
+{: codeblock}
+
+### Response status codes
+
+| Status code | Description |
+| ----------- | ----------- |
+| `204` | Success. The connector agent's local certificates and claim configuration are removed. |
+| `400` | The request is not valid. The response body contains an error object. |
+| Default | An error occurred. The response body contains an error object. |
+{: caption="Response status codes for unregistering a connector agent" caption-side="bottom"}
+
+### Error responses
+
+If the request fails, the API returns an error object with the following properties:
+
+| Property | Type | Description |
+| -------- | ---- | ----------- |
+| `code` | Integer | The HTTP status code. |
+| `message` | String | The error message. |
+{: caption="Error object properties" caption-side="bottom"}
