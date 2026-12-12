@@ -900,3 +900,155 @@ Critical
 1.3.6.1.4.1.47421.0.403
 
 All
+
+## CE02809070 ConnectorAgentRegistrationResetFailed
+
+The Connector Agent's registration configuration could not be reset when the agent was deleted.
+
+This alert is triggered when the {{site.data.keyword.baas_full_notm}} cluster attempts to delete a Connector Agent but fails to reset its registration configuration on the source host. This can leave stale configuration that may prevent the agent from being re-registered or upgraded cleanly.
+
+1. Check the agent status in the cluster UI to confirm whether the agent is still listed.
+2. On the source host, verify the agent service status:
+
+    ```bash
+    systemctl status connector-agent
+    ```
+    {: codeblock}
+
+3. If the agent is still running, stop it manually:
+
+    ```bash
+    systemctl stop connector-agent
+    ```
+    {: codeblock}
+
+4. Remove the stale configuration file (typically at `/opt/connector_agent/config.yaml` on Linux or `C:\ProgramData\ConnectorAgent\config.yaml` on Windows).
+5. Re-register the Connector Agent by following the steps in [Set up and register a Connector Agent](/docs/backup-recovery?topic=backup-recovery-connector-agent-setup-tutorial).
+6. If the issue persists, contact [IBM Cloud Support](https://cloud.ibm.com/unifiedsupport/supportcenter) {: external}.
+
+Not Applicable
+
+Warning
+
+1.3.6.1.4.1.47421.0.406
+
+All
+
+## CE02809071 ConnectorAgentCleanupFailed
+
+Failed to clean up the Connector Agent during source unregistration.
+
+This alert is triggered when a data source is unregistered from the {{site.data.keyword.baas_full_notm}} cluster but the associated Connector Agent could not be cleanly removed. The agent process or configuration files may still be present on the source host.
+
+1. Verify whether the agent is still listed in the cluster UI after source unregistration.
+2. On the source host, check if the agent service is still running:
+
+    ```bash
+    systemctl status connector-agent
+    ```
+    {: codeblock}
+
+3. If the service is still running, stop it:
+
+    ```bash
+    systemctl stop connector-agent
+    ```
+    {: codeblock}
+
+4. Remove the agent installation directory (typically `/opt/connector_agent` on Linux or `C:\Program Files\ConnectorAgent` on Windows) and the config directory (`/opt/connector_agent/config` on Linux or `C:\ProgramData\ConnectorAgent` on Windows).
+5. If the agent still appears as registered in the cluster UI, re-register it and then unregister it again using the cluster API. See [Connector Agent lifecycle](/docs/backup-recovery?topic=backup-recovery-connector-agent-setup-tutorial#connector-agent-lifecycle) for details.
+6. If the issue persists, contact [IBM Cloud Support](https://cloud.ibm.com/unifiedsupport/supportcenter) {: external}.
+
+Not Applicable
+
+Warning
+
+1.3.6.1.4.1.47421.0.407
+
+All
+
+## CE02809072 ConnectorAgentUpgradeFailed
+
+The Connector Agent upgrade failed after all retry attempts were exhausted.
+
+This alert is triggered when the {{site.data.keyword.baas_full_notm}} cluster attempts to upgrade a Connector Agent but the upgrade fails after all retry attempts are exhausted, or when the failure threshold is reached with indefinite retries enabled. This means the agent is running an outdated version and may not receive security patches or feature updates.
+
+1. Verify that the agent host meets the minimum system requirements for the target upgrade version.
+2. Check the agent logs for upgrade errors:
+
+    ```bash
+    journalctl -u connector-agent --since "1 hour ago"
+    ```
+    {: codeblock}
+
+3. Ensure the agent host has network connectivity to the cluster on ports 443 and 29991.
+4. Restart the agent service to retry the upgrade:
+
+    ```bash
+    systemctl restart connector-agent
+    ```
+    {: codeblock}
+
+5. Monitor the agent status in the cluster UI to confirm the upgrade completes successfully.
+6. If the upgrade continues to fail, contact [IBM Cloud Support](https://cloud.ibm.com/unifiedsupport/supportcenter) {: external}.
+
+Not Applicable
+
+Critical
+
+1.3.6.1.4.1.47421.0.408
+
+All
+
+## CE02809073 ConnectorAgentDisconnected
+
+The Connector Agent has been disconnected from the cluster beyond the configured health threshold.
+
+This alert is triggered when a Connector Agent has not communicated with the {{site.data.keyword.baas_full_notm}} cluster for longer than the configured health-check threshold. This usually indicates a network connectivity issue, the agent process is stopped, or the host is down.
+
+1. Check whether the agent host is online and responsive:
+
+    ```bash
+    ping <agent-host-ip>
+    ```
+    {: codeblock}
+
+2. On the agent host, verify that the agent service is running:
+
+    ```bash
+    systemctl status connector-agent
+    ```
+    {: codeblock}
+
+3. If the service has stopped, start it:
+
+    ```bash
+    systemctl start connector-agent
+    ```
+    {: codeblock}
+
+4. Test network connectivity from the agent host to the cluster:
+
+    ```bash
+    nping <cluster-ip-or-fqdn> -p 443
+    nping <cluster-ip-or-fqdn> -p 29991
+    ```
+    {: codeblock}
+
+5. If connectivity is OK, check the agent logs for errors and restart the service:
+
+    ```bash
+    journalctl -u connector-agent --since "30 minutes ago"
+    systemctl restart connector-agent
+    ```
+    {: codeblock}
+
+6. If the agent continues to disconnect, contact [IBM Cloud Support](https://cloud.ibm.com/unifiedsupport/supportcenter) {: external}.
+
+Not Applicable
+
+Critical
+
+1.3.6.1.4.1.47421.0.409
+
+All

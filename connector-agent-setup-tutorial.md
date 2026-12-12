@@ -2,7 +2,7 @@
 
 copyright:
   years: 2026
-lastupdated: "2026-12-09"
+lastupdated: "2026-12-12"
 
 keywords: connector agent, backup agent, direct connection, agent registration, backup and recovery
 
@@ -560,3 +560,119 @@ If the agent does not appear in the cluster after claiming:
 
 The Linux Agent must be restarted manually each time the source is rebooted. The Windows Agent will restart automatically on source reboot.
 {: note}
+
+### Connector Agent registration reset failed
+{: #connector-agent-troubleshoot-registration-reset-failed}
+
+If the cluster fails to reset the agent's registration configuration during deletion ([Alert CE02809070 ConnectorAgentRegistrationResetFailed](/docs/backup-recovery?topic=backup-recovery-BackupRestoreAlerts#ce02809070-connectoragentregistrationresetfailed)):
+
+1. Check the agent status in the cluster UI to confirm whether the agent is still listed.
+2. On the source host, verify the agent service status:
+
+    ```bash
+    systemctl status connector-agent
+    ```
+    {: codeblock}
+
+3. If the agent is still running, stop it:
+
+    ```bash
+    systemctl stop connector-agent
+    ```
+    {: codeblock}
+
+4. Remove the stale configuration file (typically at `/opt/connector_agent/config.yaml` on Linux or `C:\ProgramData\ConnectorAgent\config.yaml` on Windows).
+5. [Re-register the Connector Agent](/docs/backup-recovery?topic=backup-recovery-connector-agent-setup-tutorial#connector-agent-lifecycle) by following the setup steps.
+6. If the issue persists, contact [IBM Cloud Support](https://cloud.ibm.com/unifiedsupport/supportcenter) {: external}.
+
+### Connector Agent cleanup failed
+{: #connector-agent-troubleshoot-cleanup-failed}
+
+If the Connector Agent could not be cleaned up during source unregistration ([Alert CE02809071 ConnectorAgentCleanupFailed](/docs/backup-recovery?topic=backup-recovery-BackupRestoreAlerts#ce02809071-connectoragentcleanupfailed)):
+
+1. Verify whether the agent is still listed in the cluster UI after source unregistration.
+2. On the source host, check if the agent service is still running:
+
+    ```bash
+    systemctl status connector-agent
+    ```
+    {: codeblock}
+
+3. If the service is still running, stop it:
+
+    ```bash
+    systemctl stop connector-agent
+    ```
+    {: codeblock}
+
+4. Remove the agent installation directory (typically `/opt/connector_agent` on Linux or `C:\Program Files\ConnectorAgent` on Windows) and the config directory (`/opt/connector_agent/config` on Linux or `C:\ProgramData\ConnectorAgent` on Windows).
+5. If the agent still appears as registered in the cluster UI, [re-register it and then unregister it again](/docs/backup-recovery?topic=backup-recovery-connector-agent-setup-tutorial#connector-agent-lifecycle) using the cluster API.
+6. If the issue persists, contact [IBM Cloud Support](https://cloud.ibm.com/unifiedsupport/supportcenter) {: external}.
+
+### Connector Agent upgrade failed
+{: #connector-agent-troubleshoot-upgrade-failed}
+
+If the Connector Agent upgrade fails after all retries are exhausted ([Alert CE02809072 ConnectorAgentUpgradeFailed](/docs/backup-recovery?topic=backup-recovery-BackupRestoreAlerts#ce02809072-connectoragentupgradefailed)):
+
+1. Verify that the agent host meets the minimum system requirements for the target upgrade version.
+2. Check the agent logs for upgrade errors:
+
+    ```bash
+    journalctl -u connector-agent --since "1 hour ago"
+    ```
+    {: codeblock}
+
+3. Ensure the agent host has network connectivity to the cluster on ports 443 and 29991.
+4. Restart the agent service to retry the upgrade:
+
+    ```bash
+    systemctl restart connector-agent
+    ```
+    {: codeblock}
+
+5. Monitor the agent status in the cluster UI to confirm the upgrade completes successfully.
+6. If the upgrade continues to fail, contact [IBM Cloud Support](https://cloud.ibm.com/unifiedsupport/supportcenter) {: external}.
+
+### Connector Agent disconnected
+{: #connector-agent-troubleshoot-disconnected}
+
+If the Connector Agent is disconnected beyond the configured health threshold ([Alert CE02809073 ConnectorAgentDisconnected](/docs/backup-recovery?topic=backup-recovery-BackupRestoreAlerts#ce02809073-connectoragentdisconnected)):
+
+1. Check whether the agent host is online and responsive:
+
+    ```bash
+    ping <agent-host-ip>
+    ```
+    {: codeblock}
+
+2. On the agent host, verify that the agent service is running:
+
+    ```bash
+    systemctl status connector-agent
+    ```
+    {: codeblock}
+
+3. If the service has stopped, start it:
+
+    ```bash
+    systemctl start connector-agent
+    ```
+    {: codeblock}
+
+4. Test network connectivity from the agent host to the cluster:
+
+    ```bash
+    nping <cluster-ip-or-fqdn> -p 443
+    nping <cluster-ip-or-fqdn> -p 29991
+    ```
+    {: codeblock}
+
+5. If connectivity is OK, check the agent logs for errors and restart the service:
+
+    ```bash
+    journalctl -u connector-agent --since "30 minutes ago"
+    systemctl restart connector-agent
+    ```
+    {: codeblock}
+
+6. If the agent continues to disconnect, contact [IBM Cloud Support](https://cloud.ibm.com/unifiedsupport/supportcenter) {: external}.
