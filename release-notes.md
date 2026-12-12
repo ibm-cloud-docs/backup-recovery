@@ -3,7 +3,7 @@
 copyright:
   years: 2024, 2026
 
-lastupdated: "2026-11-03"
+lastupdated: "2026-12-11"
 
 
 keywords: updates, releases, news, backup and recovery
@@ -21,6 +21,8 @@ content-type: release-note
 
 News on the latest releases from IBM's Backup and Recovery provide the updates that you need on all things that are related to Backup and Recovery.
 {: shortdesc}
+
+
 
 ## 5 October 2026
 {: #baas-Oct0526}
